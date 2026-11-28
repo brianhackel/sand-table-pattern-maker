@@ -5,28 +5,28 @@ var env = {
     },
     "canvas": {
         "width": 648,
-        "height": 648
+        "height": 320
     },
     "table" : {
         "format": "cartesian",
         "units": "mm",
         "x": {
             "min": 0.0,
-            "max": 472.0
+            "max": 520.0
         },
         "y": {
             "min": 0.0,
-            "max": 380.0
+            "max": 225.0
         }
     },
     "motor": {
-        "speed": 4000.0
+        "speed": 2000.0
     },
     "ball": {
-        "diameter": 10.0
+        "diameter": 20.0
     },
     "gcode": {
-        "command": "G0"
+        "command": "G1"
     },
     "recalculate_pattern": false,
     "mouse": {

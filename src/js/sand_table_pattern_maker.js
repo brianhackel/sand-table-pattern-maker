@@ -142,6 +142,16 @@ new p5((sketch) => {
       .parent('download');
     downloadButton.mousePressed(download);
 
+    // OctoPrint controls (only when running inside the OctoPrint plugin tab)
+    if (getOctoPrint()) {
+      sketch.createButton('Send to OctoPrint')
+        .parent('download')
+        .mousePressed(() => sendToOctoPrint(false));
+      sketch.createButton('Send and Print')
+        .parent('download')
+        .mousePressed(() => sendToOctoPrint(true));
+    }
+
     // Initialize.
     patternSelectEvent(false);
 
@@ -436,7 +446,7 @@ new p5((sketch) => {
     sketch.strokeWeight(1);
     sketch.fill(215, 215, 215);
     if (env.table.format == "cartesian") {
-      sketch.rect(sketch.width/2, sketch.height/2, (max_x/648) * sketch.width, (max_y/648) * sketch.height);
+      sketch.rect(sketch.width/2, sketch.height/2, max_x - min_x, max_y - min_y);
     } else if (env.table.format == "polar") {
       sketch.ellipse(sketch.width/2, sketch.height/2, 2 * table_radius, 2 * table_radius);
     }
@@ -748,6 +758,43 @@ new p5((sketch) => {
   }
 
   /**
+   * Upload the G-code to OctoPrint, optionally starting the print
+   */
+  function sendToOctoPrint(print) {
+    const client = getOctoPrint();
+    if (!client) {
+      return;
+    }
+
+    const selected_pattern = pattern_select.value();
+    if (Patterns[selected_pattern] === undefined || env.table.format != "cartesian") {
+      alert("Select a pattern with a cartesian table format first.");
+      return;
+    }
+
+    // Never send a path that would drive the carriage outside the table
+    if (path_exceeds_plotter(path)) {
+      alert("This pattern extends beyond the table (" + (max_x - min_x) + " x " + (max_y - min_y) + " " + units + "). Adjust the pattern before sending.");
+      return;
+    }
+
+    if (print && !confirm("Upload this pattern and start printing now?")) {
+      return;
+    }
+
+    // Unique filename so repeated sends don't overwrite each other
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '');
+    const filename = "pattern-" + Patterns[selected_pattern].key + "-" + stamp + ".gcode";
+
+    const gcode = createGcode(env, Patterns[selected_pattern], path, gCodeCommand).join("\n");
+    const file = new File([gcode], filename, { type: "text/plain" });
+
+    client.files.upload("local", file, { filename: filename, select: true, print: print })
+      .done(() => alert(print ? "Upload complete. Print started." : "Upload complete and file selected in OctoPrint."))
+      .fail((xhr) => alert("OctoPrint upload failed: " + (xhr && xhr.status ? xhr.status + " " + xhr.statusText : "unknown error")));
+  }
+
+  /**
    * Download items to the browser
    */
   function download()
@@ -778,6 +825,39 @@ new p5((sketch) => {
     }
   }
 });
+
+/**
+ * Get OctoPrint's JS client from the parent page when this app is embedded
+ * in the OctoPrint plugin tab (same origin). Returns null otherwise.
+ */
+function getOctoPrint() {
+  try {
+    if (window.parent !== window && window.parent.OctoPrint && window.parent.OctoPrint.files) {
+      return window.parent.OctoPrint;
+    }
+  } catch {
+    // Cross-origin parent: not embedded in OctoPrint
+  }
+  return null;
+}
+
+/**
+ * When embedded in the OctoPrint tab, stack the layout (canvas on top, controls
+ * below) and size the iframe to fit the content so the page doesn't scroll.
+ */
+function setupEmbeddedLayout() {
+  if (!getOctoPrint() || !window.frameElement) {
+    return;
+  }
+  document.body.classList.add('embedded');
+  const frame = window.frameElement;
+  const resize = () => {
+    frame.style.height = document.documentElement.scrollHeight + 'px';
+  };
+  new ResizeObserver(resize).observe(document.body);
+  resize();
+}
+setupEmbeddedLayout();
 
 /**
  * Check to see if the path exceeds the plotter dimensions

@@ -3,12 +3,14 @@ import { resolve } from 'path';
 
 export default defineConfig(({ mode }) => {
   const isLocalhost = mode === 'development';
+  // `vite build --mode octoprint` builds the app into the OctoPrint plugin's static folder
+  const isOctoPrint = mode === 'octoprint';
   return {
-    base: isLocalhost ? '/' : '/sand-table-pattern-maker/',
+    base: isOctoPrint ? './' : (isLocalhost ? '/' : '/sand-table-pattern-maker/'),
     root: 'src',
     publicDir: '../public',
     build: {
-      outDir: '../dist',
+      outDir: isOctoPrint ? '../octoprint_sandtable/static/app' : '../dist',
       emptyOutDir: true,
       rollupOptions: {
         input: {

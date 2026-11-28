@@ -12,7 +12,7 @@ function createGcode(env, pattern, path, gCommand = "G0") {
   // Compose G-code path
   gcode = gcode.concat("; G-code path");
   for (let i = 0; i < path.length; i++) {
-    gcode.push(gCommand + " X" + (path[i][0] + env.table.x.max/2).toFixed(2) + " Y" + (path[i][1] + env.table.y.max/2,0,2).toFixed(2));
+    gcode.push(gCommand + " X" + (path[i][0] + env.table.x.max/2).toFixed(2) + " Y" + (path[i][1] + env.table.y.max/2).toFixed(2));
   }
 
   // Compose end command(s)
@@ -51,7 +51,8 @@ function gCodeHeader(env, pattern) {
   // Add pattern parameters
   const entries = Object.entries(pattern.config)
   for (const [param, content] of entries) {
-    header = header.concat([`; - ${param}: ${content}`]);
+    const value = (content !== null && typeof content === "object" && "value" in content) ? content.value : content;
+    header = header.concat([`; - ${param}: ${value}`]);
   }
 
   header = header.concat([
@@ -73,8 +74,9 @@ function gCodeStart() {
   return [
     "",
     "; Custom G-code to execute before the start of the sketch",
-    "",
-    // Insert your code here
+    "G90",
+    "G1 F2000",
+    ""
   ];
 }
 
