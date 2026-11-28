@@ -6,6 +6,7 @@ Open work for the OctoPrint sand table plugin. Ask Claude "what's left?" and it 
 - [ ] Test **Send to OctoPrint** (upload + select) on the Pi, ideally with the printer disconnected or a virtual printer
 - [ ] Test **Send and Print** (upload, select, start) on the real table
   - If the upload fails, fall back to a `SimpleApiPlugin` endpoint in `octoprint_sandtable/__init__.py` that receives the G-code and starts the job
+- [ ] Make the send/download buttons look better (spacing between them is off)
 - [ ] Decide whether the bounds check should include a safety margin (the sample G-code stays 5 mm inside the left/bottom edges)
 
 ## Packaging
@@ -13,6 +14,7 @@ Open work for the OctoPrint sand table plugin. Ask Claude "what's left?" and it 
 - [ ] GitHub Action that builds the plugin on a version tag and attaches the zip to a Release
 
 ## Later
+- [ ] "Fill the table" option, like sandify.org: let patterns use the whole rectangular drawing area instead of leaning round. Any point that would leave the table is clamped so the ball hugs the perimeter and stays inside (rather than blocking the send). Could also offer scale-to-fill. Would replace/relax the current out-of-bounds block
 - [ ] Sidebar "print me something" button that generates a pattern and starts a print
 - [ ] Random / composed pattern generator (randomize pattern parameters within valid ranges, compose several patterns, stay on the table)
 - [ ] New generative algorithms (flow fields, attractors, etc.), possibly AI-assisted
