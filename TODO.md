@@ -1,0 +1,24 @@
+# TODO
+
+Open work for the OctoPrint sand table plugin. Ask Claude "what's left?" and it will read this file.
+
+## Next
+- [ ] Test **Send to OctoPrint** (upload + select) on the Pi, ideally with the printer disconnected or a virtual printer
+- [ ] Test **Send and Print** (upload, select, start) on the real table
+  - If the upload fails, fall back to a `SimpleApiPlugin` endpoint in `octoprint_sandtable/__init__.py` that receives the G-code and starts the job
+- [ ] Decide whether the bounds check should include a safety margin (the sample G-code stays 5 mm inside the left/bottom edges)
+
+## Packaging
+- [ ] Release zip for Plugin Manager "install from URL" (add `MANIFEST.in` with `recursive-include octoprint_sandtable/static *`)
+- [ ] GitHub Action that builds the plugin on a version tag and attaches the zip to a Release
+
+## Later
+- [ ] Sidebar "print me something" button that generates a pattern and starts a print
+- [ ] Random / composed pattern generator (randomize pattern parameters within valid ranges, compose several patterns, stay on the table)
+- [ ] New generative algorithms (flow fields, attractors, etc.), possibly AI-assisted
+- [ ] Automatically start a new design when a print finishes (OctoPrint `PrintDone` event; needs server-side generation)
+- [ ] Integrate with the Playlist tab (queue generated designs)
+
+## Cleanup
+- [ ] Pre-existing lint errors (~53) from `npm run lint`
+- [ ] Optionally make the CLI (`sand-pattern.mjs`) support more than `circle`
