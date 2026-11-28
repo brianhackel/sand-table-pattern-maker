@@ -14,6 +14,8 @@ Open work for the OctoPrint sand table plugin. Ask Claude "what's left?" and it 
 - [ ] GitHub Action that builds the plugin on a version tag and attaches the zip to a Release
 
 ## Later
+- [ ] Let's see if we can better match the look-and-feel of the rest of octoprint to make the plugin look like it belongs and is not shoe-horned in
+- [ ] New pattern with src/js/patterns/Karesansui.mjs; we might have to really flesh everything out to make it work
 - [ ] "Fill the table" option, like sandify.org: let patterns use the whole rectangular drawing area instead of leaning round. Any point that would leave the table is clamped so the ball hugs the perimeter and stays inside (rather than blocking the send). Could also offer scale-to-fill. Would replace/relax the current out-of-bounds block
 - [ ] Sidebar "print me something" button that generates a pattern and starts a print
 - [ ] Random / composed pattern generator (randomize pattern parameters within valid ranges, compose several patterns, stay on the table)
