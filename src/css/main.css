@@ -113,6 +113,14 @@ button {
   cursor: pointer;
 }
 
+/* Download / send buttons: evenly spaced, wrap on narrow widths */
+#download {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin-bottom: 0.75em;
+}
+
 button.small {
   background-color: #4ca8af;
   padding: 5px 10px;

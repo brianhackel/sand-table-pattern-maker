@@ -9,6 +9,7 @@ import PathHelper from '@markroland/path-helper'
 
 import createGcode from './gCode.js';
 import thetaRho from './thetaRho.js';
+import { clampPath, fillPath } from './fitToTable.js';
 
 // Set application version. Used to validate Local Storage
 const app_version = env.app.version;
@@ -52,7 +53,15 @@ var pattern_select;
 // is selected this is used to save the configuration of the previous Pattern
 var previous_pattern;
 
+// Path as returned by the pattern (after reversing). `path` is derived from it
+// every frame (optimized, optionally scaled to fill the table, then clamped), and
+// is what gets previewed, downloaded and sent.
+var raw_path = [];
 var path = [];
+
+// "Fill the table" options (persisted in Local Storage)
+var fill_checkbox;
+var stretch_checkbox;
 
 let path_preview = [];
 
@@ -134,6 +143,23 @@ new p5((sketch) => {
       localStorage.setItem('format', plotter_format_select.value());
     });
 
+    // "Fill the table" options
+    fill_checkbox = sketch.createCheckbox('Fill the table', localStorage.getItem('fill') === 'true')
+      .parent('#plotter-fill');
+    stretch_checkbox = sketch.createCheckbox('Stretch to fit (distorts shape)', localStorage.getItem('stretch') === 'true')
+      .parent('#plotter-fill');
+    const updateFillControls = () => {
+      stretch_checkbox.elt.querySelector('input').disabled = !fill_checkbox.checked();
+    };
+    fill_checkbox.changed(() => {
+      localStorage.setItem('fill', fill_checkbox.checked());
+      updateFillControls();
+    });
+    stretch_checkbox.changed(() => {
+      localStorage.setItem('stretch', stretch_checkbox.checked());
+    });
+    updateFillControls();
+
     // Display plotter configuration values
     display_config_values();
 
@@ -156,7 +182,8 @@ new p5((sketch) => {
     patternSelectEvent(false);
 
     const selected_pattern = pattern_select.value();
-    path = Patterns[selected_pattern].draw();
+    raw_path = Patterns[selected_pattern].draw();
+    path = raw_path;
 
     // Initialize playback controller
     const playbackController = document.querySelector('#playbackController');
@@ -188,8 +215,6 @@ new p5((sketch) => {
     // Save the selected pattern to a local variable
     var selected_pattern = pattern_select.value();
 
-    path_preview = path;
-
     // Some patterns, like a free-drawing, must be recalculated on every draw loop
     if (selected_pattern == "draw") {
       recalculate_pattern = true;
@@ -200,13 +225,11 @@ new p5((sketch) => {
     }
 
     // Recalculate the pattern if required (depending on env.recalculate_pattern)
+    const recalculated = recalculate_pattern;
     if (recalculate_pattern) {
-      path = Patterns[selected_pattern].draw();
-      if (path.length > 0) {
-        path_preview = PathHelp.dividePathComplete(path, 10);
-      }
+      raw_path = Patterns[selected_pattern].draw();
       recalculate_pattern = env.recalculate_pattern;
-      playbackController.max = path.length;
+      playbackController.max = raw_path.length;
     }
 
     // Reverse the path
@@ -217,7 +240,7 @@ new p5((sketch) => {
 
       // Reverse the path if checked (true)
       if (Patterns[selected_pattern].config.reverse.value && !reversed) {
-        path.reverse();
+        raw_path.reverse();
       }
 
       if (Patterns[selected_pattern].config.reverse.value != reversed) {
@@ -227,11 +250,27 @@ new p5((sketch) => {
 
     // Optimize path
     // Remove step sizes less than a threshold ("units")
+    path = raw_path;
     if (typeof Patterns[selected_pattern].path_sampling_optimization !== 'undefined') {
       path = optimizePath(
-        path,
+        raw_path,
         Patterns[selected_pattern].path_sampling_optimization
       );
+    }
+
+    // Keep the path on the table. Optionally scale it up to fill the table
+    // first; whatever then overflows is clamped onto the perimeter.
+    if (plotter_format_select.value() == "cartesian") {
+      if (fill_checkbox.checked()) {
+        path = fillPath(path, env, { stretch: stretch_checkbox.checked() });
+      }
+      path = clampPath(path, env);
+    }
+
+    // Preview (a freshly calculated path is subdivided for smoother animation)
+    path_preview = path;
+    if (recalculated && path.length > 0) {
+      path_preview = PathHelp.dividePathComplete(path, 10);
     }
 
     // Draw the table
@@ -420,7 +459,8 @@ new p5((sketch) => {
     }
 
     // Recalculate the pattern
-    path = Patterns[selected_pattern].draw();
+    raw_path = Patterns[selected_pattern].draw();
+    path = raw_path;
     playbackController.max = path.length;
   }
 
