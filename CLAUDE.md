@@ -6,6 +6,10 @@ This fork also ships an **OctoPrint plugin** (`octoprint_sandtable/`) that hosts
 
 **Open tasks live in [TODO.md](TODO.md).** When the user asks what's left or what to work on next, read it and summarize. Keep it up to date: tick off finished items and add new ones the user mentions.
 
+## Editing files
+
+Always make file changes with the Edit tool (or Write for new files), never with Python/sed/shell scripts, so the user can see exactly what changed in the diff view.
+
 ## Commands
 
 - `npm run dev` — Vite dev server (root is `src/`, opens browser)

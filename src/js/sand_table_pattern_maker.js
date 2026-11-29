@@ -59,6 +59,7 @@ var path = [];
 
 // "Fill the table" options (persisted in Local Storage)
 var fill_checkbox;
+var updateFillControls = () => {};
 var stretch_checkbox;
 
 let path_preview = [];
@@ -133,8 +134,13 @@ new p5((sketch) => {
       .parent('#plotter-fill');
     stretch_checkbox = sketch.createCheckbox('Stretch to fit (distorts shape)', localStorage.getItem('stretch') === 'true')
       .parent('#plotter-fill');
-    const updateFillControls = () => {
-      stretch_checkbox.elt.querySelector('input').disabled = !fill_checkbox.checked();
+    // Filling makes no sense for free drawing: show it unchecked and disabled
+    // (the saved preference is left alone and returns for other patterns)
+    updateFillControls = () => {
+      const freeDraw = pattern_select.value() === 'draw';
+      fill_checkbox.checked(freeDraw ? false : localStorage.getItem('fill') === 'true');
+      fill_checkbox.elt.querySelector('input').disabled = freeDraw;
+      stretch_checkbox.elt.querySelector('input').disabled = freeDraw || !fill_checkbox.checked();
     };
     fill_checkbox.changed(() => {
       localStorage.setItem('fill', fill_checkbox.checked());
@@ -148,22 +154,22 @@ new p5((sketch) => {
     // Display plotter configuration values
     display_config_values();
 
-    // Download controls
-    const downloadButton = sketch.createButton('\u2B07\uFE0F Download')
-      .addClass('btn btn-primary')
-      .parent('download');
-    downloadButton.mousePressed(download);
-
-    // OctoPrint controls (only when running inside the OctoPrint plugin tab)
-    if (getOctoPrint()) {
-      sketch.createButton('\uD83D\uDCE4 Send to OctoPrint')
-        .addClass('btn btn-teal')
-        .parent('download')
-        .mousePressed(() => sendToOctoPrint(false));
-      sketch.createButton('\uD83D\uDDA8\uFE0F Send and Print')
-        .addClass('btn btn-go')
-        .parent('download')
-        .mousePressed(() => sendToOctoPrint(true));
+    // Download / OctoPrint controls. Inside OctoPrint the default action
+    // (Send and Print) comes first and is the only coloured button; the rest are
+    // plain grey with Font Awesome icons, like OctoPrint's own Start/Pause/Cancel.
+    const embedded = !!getOctoPrint();
+    const makeButton = (icon, emoji, label, cls, handler) => {
+      const btn = sketch.createButton('').addClass('btn ' + cls).parent('download');
+      btn.html(embedded ? `<i class="fa-solid ${icon}"></i> ${label}` : `${emoji} ${label}`);
+      btn.mousePressed(handler);
+      return btn;
+    };
+    if (embedded) {
+      makeButton('fa-print', '', 'Send and Print', 'btn-primary', () => sendToOctoPrint(true));
+      makeButton('fa-upload', '', 'Send to OctoPrint', '', () => sendToOctoPrint(false));
+      makeButton('fa-download', '', 'Download', '', download);
+    } else {
+      makeButton('', '\u2B07\uFE0F', 'Download', 'btn-primary', download);
     }
 
     // Initialize.
@@ -347,6 +353,7 @@ new p5((sketch) => {
 
     // Update the previous pattern
     previous_pattern = selected_pattern;
+    updateFillControls();
 
     // Create HTML elements for each pattern configuration option
     let controls = new Array();
@@ -876,6 +883,16 @@ function setupEmbeddedLayout() {
     return;
   }
   document.body.classList.add('embedded');
+  // Reuse OctoPrint's Font Awesome (same origin) so icons match its buttons
+  const fa = window.parent.document.querySelector('link[href*="font-awesome"][href*="all.min.css"]');
+  const faLink = document.createElement('link');
+  faLink.rel = 'stylesheet';
+  faLink.href = fa ? fa.href : '/static/vendor/font-awesome-6.5.1/css/all.min.css';
+  document.head.appendChild(faLink);
+  const clearBtn = document.getElementById('clear-cache');
+  if (clearBtn) {
+    clearBtn.innerHTML = '<i class="fa-solid fa-broom"></i> Clear Pattern Cache';
+  }
   const frame = window.frameElement;
   const resize = () => {
     frame.style.height = document.documentElement.scrollHeight + 'px';
