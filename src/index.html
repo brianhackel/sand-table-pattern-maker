@@ -14,34 +14,21 @@
     <div class="box" id="canvas-holder"></div>
     <div class="box">
 
-      <div>
-        <h2>Plotter Configuration</h2>
-        <table>
-          <tr>
-            <td>Format</td>
-            <td><span id="plotter-format"></span></td>
-          </tr>
-          <tr>
-            <td>X Range</td>
-            <td><span id="plotter-max_x"></span></td>
-          </tr>
-          <tr>
-            <td>Y Range</td>
-            <td><span id="plotter-max_y"></span></td>
-          </tr>
-          <tr>
-            <td>Fit</td>
-            <td><span id="plotter-fill"></span></td>
-          </tr>
-          <tr>
-            <td>Motor Speed</td>
-            <td><span id="plotter-motor_speed"></span></td>
-          </tr>
-          <tr>
-            <td>Ball Size</td>
-            <td><span id="plotter-ball_size"></span></td>
-          </tr>
-        </table>
+      <div id="plotter-section">
+        <h2>Plotter
+          <span class="info" tabindex="0" aria-label="Table settings">&#9432;
+            <span class="info-popup" role="tooltip">
+              <strong>Table settings</strong> (fixed)<br>
+              Format: Cartesian<br>
+              X range: <span id="plotter-max_x"></span><br>
+              Y range: <span id="plotter-max_y"></span><br>
+              Motor speed: <span id="plotter-motor_speed"></span><br>
+              Ball size: <span id="plotter-ball_size"></span><br>
+              <em>To change, edit <code>src/js/env.js</code> and rebuild/deploy.</em>
+            </span>
+          </span>
+        </h2>
+        <div id="plotter-fill"></div>
       </div>
 
       <div>
@@ -50,33 +37,22 @@
         <div id="pattern-controls"></div>
       </div>
 
-      <div>
+      <div id="output-section">
         <h2>Pattern Output</h2>
-        <table>
-          <tr>
-            <td>Playback</td>
-            <td><input type="range" min="1" max="100" step="1" id="playbackController" name="playback" class="slider" style="width: 20em"><span id="playback-step"></span></td>
-          </tr>
-          <tr style="display: none;">
-            <td>Instructions</td>
-            <td><span id="pattern-instructions"></span></td>
-          </tr>
-          <tr>
-            <td>Distance</td>
-            <td><span id="pattern-distance"></span></td>
-          </tr>
-          <tr>
-            <td>Time</td>
-            <td><span id="pattern-time"></span></td>
-          </tr>
-        </table>
+        <div class="output-strip">
+          <input type="range" min="1" max="100" step="1" id="playbackController" name="playback" class="slider">
+          <span id="playback-step"></span>
+        </div>
+        <div class="output-stats">
+          <span>Distance: <span id="pattern-distance"></span></span>
+          <span>Time: <span id="pattern-time"></span></span>
+          <span style="display: none;"><span id="pattern-instructions"></span></span>
+        </div>
       </div>
 
-      <div>
-        <h2>&nbsp;</h2>
+      <div id="actions-section">
         <div id="download"></div>
-        <p class="small">Download Pattern image and G-code instructions at once. Chrome Required.</p>
-        <button id="clear-cache" class="small">Clear Pattern Cache</button>
+        <button id="clear-cache" class="btn btn-muted">&#129529; Clear Pattern Cache</button>
       </div>
 
     </div>

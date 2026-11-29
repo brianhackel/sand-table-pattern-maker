@@ -22,7 +22,7 @@ header h1 {
 
 h2 {
   font-size: 1em;
-  margin-top: 1.5em;
+  margin: 0.9em 0 0.3em;
   color: rgb(240, 255, 180);
 }
 
@@ -90,47 +90,100 @@ footer a:active
   width: 7em;
 }
 
-table tr td:nth-of-type(1) {
-  width: 7em;
+/* Compact Pattern Output */
+.output-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+}
+.output-strip input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+.output-stats {
+  display: flex;
+  gap: 1.5em;
+  font-size: 0.9em;
+  color: rgb(200, 200, 200);
+  margin-top: 0.25em;
 }
 
-/* Give every row the same height so the Format select doesn't make its row taller */
-table tr td {
-  height: 2em;
-  vertical-align: middle;
-}
-
-button {
-  background-color: #4CAF50;
-  border: none;
-  border-radius: 0.5em;
-  color: white;
-  padding: 15px 32px;
-  text-align: center;
-  text-decoration: none;
+/* Info icon with hover/focus popup */
+.info {
+  position: relative;
   display: inline-block;
-  font-size: 16px;
-  cursor: pointer;
+  margin-left: 0.4em;
+  color: rgb(150, 200, 255);
+  cursor: help;
+  font-weight: normal;
 }
+.info-popup {
+  display: none;
+  position: absolute;
+  top: 1.6em;
+  left: 0;
+  z-index: 10;
+  width: 20em;
+  padding: 0.6em 0.8em;
+  background: rgb(20, 20, 20);
+  color: rgb(235, 235, 235);
+  border: 1px solid rgb(90, 90, 90);
+  border-radius: 0.5em;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+.info:hover .info-popup,
+.info:focus .info-popup,
+.info:focus-within .info-popup {
+  display: block;
+}
+
+/* Buttons */
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  border: none;
+  border-radius: 0.6em;
+  color: white;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  background-color: #475569;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: transform 0.1s, filter 0.15s, box-shadow 0.15s;
+}
+button:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+button:active {
+  transform: translateY(0);
+}
+button:focus-visible {
+  outline: 2px solid rgb(150, 200, 255);
+  outline-offset: 2px;
+}
+.btn-primary { background-color: #4f6df5; }
+.btn-teal    { background-color: #0d9488; }
+.btn-go      { background-color: #16a34a; }
+.btn-muted   { background-color: #52525b; font-size: 13px; padding: 5px 10px; }
 
 /* Download / send buttons: evenly spaced, wrap on narrow widths */
 #download {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5em;
-  margin-bottom: 0.75em;
-}
-
-button.small {
-  background-color: #4ca8af;
-  padding: 5px 10px;
-  font-size: 12px;
+  margin-bottom: 0.6em;
 }
 
 .pattern-control {
   background-color: rgb(32, 32, 32);
-  padding: 0.25em 0.5em;
-  margin: 0.25em 0;
+  padding: 0.2em 0.5em;
+  margin: 0.15em 0;
 }
 
 .pattern-control label {
@@ -161,12 +214,12 @@ body.embedded #canvas-holder {
   justify-content: center;
 }
 
-/* Embedded: Pattern Output, then Pattern Input, then Plotter Configuration, then buttons */
+/* Embedded: Pattern Output, then Pattern Input, then Plotter, then buttons */
 body.embedded .container .box:nth-of-type(2) {
   display: flex;
   flex-direction: column;
 }
 body.embedded .box:nth-of-type(2) > div:nth-child(3) { order: 1; } /* Pattern Output */
 body.embedded .box:nth-of-type(2) > div:nth-child(2) { order: 2; } /* Pattern Input */
-body.embedded .box:nth-of-type(2) > div:nth-child(1) { order: 3; } /* Plotter Configuration */
+body.embedded .box:nth-of-type(2) > div:nth-child(1) { order: 3; } /* Plotter */
 body.embedded .box:nth-of-type(2) > div:nth-child(4) { order: 4; } /* Download / send buttons */
