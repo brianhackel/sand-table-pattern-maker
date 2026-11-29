@@ -26,6 +26,7 @@ There is no test suite. Requires Node >= 22.
 - `src/js/env.js` — shared environment object (table size in mm, ball diameter, motor speed, canvas size, app version). Also a separate Vite entry, and imported by patterns and the CLI. Set for the user's table: cartesian, 520 × 225 mm, 20 mm ball, speed 2000, `G1` moves
 - `octoprint_sandtable/` — the OctoPrint plugin (`__init__.py`, `templates/sandtable_tab.jinja2` iframe tab); `setup.py` at the repo root. The built app is served from `static/app/`
 - `src/js/gCode.js`, `src/js/thetaRho.js` — output format converters
+- `src/js/fitToTable.js` — `clampPath` / `fillPath` / `tableBounds`. In the sketch, `raw_path` (pattern output) is turned into the final `path` every frame (optimize → optional fill → clamp), so never transform `path` in place; everything downstream (preview, G-code, send) reads `path`
 - `src/js/patterns/` — one class per pattern, registered in `patterns/index.js`; `utils/` has `Easing.js` and `Utilities.js`
 - `dist/` is gitignored in `.gitignore` but some build files are tracked; don't hand-edit
 
