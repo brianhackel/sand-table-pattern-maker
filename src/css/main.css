@@ -113,6 +113,14 @@ button {
   cursor: pointer;
 }
 
+/* Download / send buttons: evenly spaced, wrap on narrow widths */
+#download {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin-bottom: 0.75em;
+}
+
 button.small {
   background-color: #4ca8af;
   padding: 5px 10px;
@@ -136,3 +144,29 @@ button.small {
 .pattern-control input[type="text"] {
   width: 40em;
 }
+
+/* Embedded in the OctoPrint tab: canvas on top, controls below, no header/footer */
+body.embedded header,
+body.embedded footer {
+  display: none;
+}
+
+body.embedded .container {
+  grid-template-columns: 1fr;
+}
+
+body.embedded #canvas-holder {
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* Embedded: Pattern Output, then Pattern Input, then Plotter Configuration, then buttons */
+body.embedded .container .box:nth-of-type(2) {
+  display: flex;
+  flex-direction: column;
+}
+body.embedded .box:nth-of-type(2) > div:nth-child(3) { order: 1; } /* Pattern Output */
+body.embedded .box:nth-of-type(2) > div:nth-child(2) { order: 2; } /* Pattern Input */
+body.embedded .box:nth-of-type(2) > div:nth-child(1) { order: 3; } /* Plotter Configuration */
+body.embedded .box:nth-of-type(2) > div:nth-child(4) { order: 4; } /* Download / send buttons */

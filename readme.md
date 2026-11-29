@@ -15,6 +15,29 @@ npm install
 npm run dev
 ```
 
+## OctoPrint Plugin
+
+This fork can run inside [OctoPrint](https://octoprint.org) as a "Sand Table" tab, so patterns can be
+designed and sent straight to the table's printer queue.
+
+ - **Download** saves the G-code, as in the standalone app.
+ - **Send to OctoPrint** uploads the G-code and selects it.
+ - **Send and Print** uploads, selects and starts the print (after a confirmation).
+ - Sending is blocked if the pattern extends beyond the table.
+
+Table size, ball size and speed are set in `src/js/env.js`.
+
+### Install and deploy to a Raspberry Pi
+
+```sh
+cp scripts/deploy.env.example scripts/deploy.env   # set PI_HOST (e.g. pi@octopi.local)
+scripts/deploy-pi.sh --install                      # first time: build, rsync, pip install -e
+```
+
+Then restart OctoPrint. For later changes run `scripts/deploy-pi.sh` and hard-refresh the browser;
+add `--restart` when the Python plugin or its template changed. The script builds the app with
+`npm run build:octoprint`, so Node is only needed on your computer, not on the Pi.
+
 ## Run using NPM
 
 ```sh

@@ -1,2 +1,4 @@
 /dist
 /node_modules
+/octoprint_sandtable/static/app/
+/scripts/deploy.env
