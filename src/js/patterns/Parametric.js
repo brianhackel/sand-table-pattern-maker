@@ -67,6 +67,16 @@ class Parametric {
    **/
   calc(x_equation, y_equation) {
 
+    // Compile the user-entered equations once (as functions of t) instead of using direct eval
+    // An empty or half-typed equation yields an empty path rather than throwing every frame
+    let fx, fy;
+    try {
+      fx = new Function('t', `return (${x_equation});`);
+      fy = new Function('t', `return (${y_equation});`);
+    } catch (e) {
+      return [];
+    }
+
     // Set initial values
     var x;
     var y;
@@ -89,8 +99,8 @@ class Parametric {
       t = (step/steps_per_revolution) * (2 * Math.PI);
 
       // Run the parametric equations
-      x = eval(x_equation);
-      y = eval(y_equation);
+      x = fx(t);
+      y = fy(t);
 
       // Add coordinates to shape array
       path.push([x,y]);
