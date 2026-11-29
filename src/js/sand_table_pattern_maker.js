@@ -44,8 +44,6 @@ let pattern_step = 0;
 // Set G-Code command, usually "GO" or "G1"
 var gCodeCommand = env.gcode.command;
 
-var plotter_format_select;
-
 // Set a global variable for Pattern <select> HTML object
 var pattern_select;
 
@@ -130,19 +128,6 @@ new p5((sketch) => {
     // Load configuration state of selected Pattern (if available)
     loadPatternConfig(pattern_select.value());
 
-    // Add select for Table format (Cartesian or Polar)
-    plotter_format_select = sketch.createSelect()
-      .attribute('name', 'TBD')
-      .parent('#plotter-format')
-      .addClass('select-css');
-    plotter_format_select.option("Cartesian", "cartesian");
-    plotter_format_select.option("Polar", "polar");
-    plotter_format_select.selected(localStorage.getItem('format') ?? env.table.format);
-    plotter_format_select.changed(function () {
-      display_config_values();
-      localStorage.setItem('format', plotter_format_select.value());
-    });
-
     // "Fill the table" options
     fill_checkbox = sketch.createCheckbox('Fill the table', localStorage.getItem('fill') === 'true')
       .parent('#plotter-fill');
@@ -164,16 +149,19 @@ new p5((sketch) => {
     display_config_values();
 
     // Download controls
-    const downloadButton = sketch.createButton('Download')
+    const downloadButton = sketch.createButton('\u2B07\uFE0F Download')
+      .addClass('btn btn-primary')
       .parent('download');
     downloadButton.mousePressed(download);
 
     // OctoPrint controls (only when running inside the OctoPrint plugin tab)
     if (getOctoPrint()) {
-      sketch.createButton('Send to OctoPrint')
+      sketch.createButton('\uD83D\uDCE4 Send to OctoPrint')
+        .addClass('btn btn-teal')
         .parent('download')
         .mousePressed(() => sendToOctoPrint(false));
-      sketch.createButton('Send and Print')
+      sketch.createButton('\uD83D\uDDA8\uFE0F Send and Print')
+        .addClass('btn btn-go')
         .parent('download')
         .mousePressed(() => sendToOctoPrint(true));
     }
@@ -260,7 +248,7 @@ new p5((sketch) => {
 
     // Keep the path on the table. Optionally scale it up to fill the table
     // first; whatever then overflows is clamped onto the perimeter.
-    if (plotter_format_select.value() == "cartesian") {
+    if (env.table.format == "cartesian") {
       if (fill_checkbox.checked()) {
         path = fillPath(path, env, { stretch: stretch_checkbox.checked() });
       }
@@ -324,8 +312,6 @@ new p5((sketch) => {
    * Trigger actions when the pattern is changed
    */
   function display_config_values() {
-
-    env.table.format = plotter_format_select.value();
 
     // Display config values
     if (env.table.format == "cartesian") {

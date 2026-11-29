@@ -9,9 +9,9 @@ Open work for the OctoPrint sand table plugin. Ask Claude "what's left?" and it 
 - [x] Make the send/download buttons look better (spacing between them is off)
 - [x] Decide whether the bounds check should include a safety margin: decided the check is right as-is, no margin
 - [x] the estimated print time seems to be off. i'm betting it's still calculated based on 4000 speed. (dropped: app already uses 2000; not pursuing)
-- [ ] make the "Pattern Output" section much slimmer so we can see all the controls and the pattern preview at the same time without scrolling.
-- [ ] remove the "Format" dropdown. the cable will always be cartesian; that cannot change. likewise for the table size, speed and ball size. if they are static, perhaps we make a mouseover popup (like on a little circled 'i' or something) that shows these so a user can check them if necessary (and maybe it directs them where to go to change them) but we don't waste valuable real estate on information that literally never changes.
-- [ ] let's change the colors on teh buttons and add some emojis or informational icons. make it look more modern and usable. lose the instruction below the buttons about download and chrome - that's OBE.
+- [x] make the "Pattern Output" section much slimmer so we can see all the controls and the pattern preview at the same time without scrolling.
+- [x] remove the "Format" dropdown. the table will always be cartesian; that cannot change. likewise for the table size, speed and ball size. if they are static, perhaps we make a mouseover popup (like on a little circled 'i' or something) that shows these so a user can check them if necessary (and maybe it directs them where to go to change them) but we don't waste valuable real estate on information that literally never changes.
+- [x] let's change the colors on teh buttons and add some emojis or informational icons. make it look more modern and usable. lose the instruction below the buttons about download and chrome - that's OBE.
 
 ## Packaging
 - [ ] Release zip for Plugin Manager "install from URL" (add `MANIFEST.in` with `recursive-include octoprint_sandtable/static *`)
