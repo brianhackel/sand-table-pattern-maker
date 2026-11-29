@@ -19,7 +19,7 @@ Open work for the OctoPrint sand table plugin. Ask Claude "what's left?" and it 
 
 ## Later
 - [ ] i wonder if there's a way to select one of the already uploaded gcode paths and be able to show the preview of what they'll do. i'm not sure how this would fit into the UI where the preview right now reflects what's selected in the "Pattern Input" section, but it would be really useful to be able to KNOW what a pattern looks like before printing rather than just guessing from its name - especially now that our generated patterns come with some really generic names.
-- [ ] (in progress on branch `octoprint-look-and-feel`: embedded light/Bootstrap-2 theme in `main.css`, needs a look on the Pi) Let's see if we can better match the look-and-feel of the rest of octoprint to make the plugin look like it belongs and is not shoe-horned in
+- [x] Let's see if we can better match the look-and-feel of the rest of octoprint to make the plugin look like it belongs and is not shoe-horned in
 - [ ] New pattern with src/js/patterns/Karesansui.mjs; we might have to really flesh everything out to make it work
 - [x] "Fill the table" option: paths are always clamped to the table; a "Fill the table" checkbox scales the path uniformly to the table width (overflow is clamped onto the perimeter) and a "Stretch" sub-option scales x/y independently. (Implemented in `src/js/fitToTable.js`; needs a look on the real table)
 - [ ] Sidebar "print me something" button that generates a pattern and starts a print
