@@ -17,6 +17,7 @@ import Frame from './Frame.js';
 import Gcode from './Gcode.js';
 import Gravity from './Gravity.js';
 import Heart from './Heart.js';
+import Karesansui from './Karesansui.js';
 import Lindenmayer from './Lindenmayer.js';
 import Lissajous from './Lissajous.js';
 import LogarithmicSpiral from './LogarithmicSpiral.js';
@@ -56,6 +57,7 @@ const Patterns = {
   "gcode": new Gcode(env),
   "gravity": new Gravity(env),
   "heart": new Heart(),
+  "karesansui": new Karesansui(env),
   "lindenmayer": new Lindenmayer(env),
   "lissajous": new Lissajous(env),
   "logspiral": new LogarithmicSpiral(env),
