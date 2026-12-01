@@ -13,6 +13,11 @@ Open work for the OctoPrint sand table plugin. Ask Claude "what's left?" and it 
 - [x] remove the "Format" dropdown. the table will always be cartesian; that cannot change. likewise for the table size, speed and ball size. if they are static, perhaps we make a mouseover popup (like on a little circled 'i' or something) that shows these so a user can check them if necessary (and maybe it directs them where to go to change them) but we don't waste valuable real estate on information that literally never changes.
 - [x] let's change the colors on teh buttons and add some emojis or informational icons. make it look more modern and usable. lose the instruction below the buttons about download and chrome - that's OBE.
 
+- [x] Put sent G-code in a `generated/` folder and prune old files (newest 25 / 14 days); needs a test on the Pi
+- [ ] Move the `generated/` pruning server-side if pattern generation moves into the plugin
+
+- [ ] When a print is already running, change "Send and Print" to "Send and Queue" (today OctoPrint likely rejects it with a 409). Needs a design decision on how queuing works: the OctoPrint-Playlist plugin is one option, but a queue need not depend on another plugin (e.g. our own plugin could keep a queue and start the next file on the `PrintDone` event). The app would also need to check printer state (e.g. via `OctoPrint.printer`/`job`) to know when to switch the button.
+
 ## Packaging
 - [ ] Release zip for Plugin Manager "install from URL" (add `MANIFEST.in` with `recursive-include octoprint_sandtable/static *`)
 - [ ] GitHub Action that builds the plugin on a version tag and attaches the zip to a Release
