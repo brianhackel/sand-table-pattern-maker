@@ -31,7 +31,7 @@
         <div id="plotter-fill"></div>
       </div>
 
-      <div>
+      <div id="input-section">
         <h2>Pattern Input</h2>
         <div id="pattern-selector"></div>
         <div id="pattern-controls"></div>
@@ -39,6 +39,10 @@
 
       <div id="output-section">
         <h2>Pattern Output</h2>
+        <div id="file-preview-banner" hidden>
+          <span class="file-preview-label">Previewing: <strong id="file-preview-name"></strong></span>
+          <button type="button" id="file-preview-back" class="btn btn-muted">Done</button>
+        </div>
         <div class="output-strip">
           <input type="range" min="1" max="100" step="1" id="playbackController" name="playback" class="slider">
           <span id="playback-step"></span>
@@ -52,6 +56,7 @@
 
       <div id="actions-section">
         <div id="download"></div>
+        <div id="send-status" role="status" hidden></div>
         <button id="clear-cache" class="btn btn-muted">&#129529; Clear Pattern Cache</button>
       </div>
 

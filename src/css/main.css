@@ -180,6 +180,46 @@ button:focus-visible {
   margin-bottom: 0.6em;
 }
 
+/* Send / print status and confirmation (replaces alert()/confirm()) */
+#send-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin-bottom: 0.6em;
+  padding: 0.4em 0.6em;
+  color: #fff;
+  background-color: rgb(32, 52, 80);
+  border-left: 3px solid rgb(128, 164, 200);
+}
+#send-status[hidden] { display: none; }
+#send-status.ok      { background-color: rgb(24, 64, 40); border-left-color: #62c462; }
+#send-status.error   { background-color: rgb(90, 30, 30); border-left-color: #ee5f5b; }
+
+/* Uploaded G-code file preview: banner, and no sending what you're only viewing */
+#file-preview-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin-bottom: 0.5em;
+  padding: 0.3em 0.5em;
+  background-color: rgb(32, 52, 80);
+  border-left: 3px solid rgb(128, 164, 200);
+}
+#file-preview-banner[hidden] { display: none; }
+#file-preview-banner .file-preview-label,
+body.embedded #file-preview-banner .file-preview-label {
+  color: #fff;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body.previewing-file #plotter-section,
+body.previewing-file #input-section {
+  display: none;
+}
+
 .pattern-control {
   background-color: rgb(32, 32, 32);
   padding: 0.2em 0.5em;

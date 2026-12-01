@@ -4,7 +4,7 @@ import * as Utilities from './utils/Utilities.js';
 class SpinMorph {
 
   constructor(env) {
-    this.key = this.constructor.name.toLowerCase();
+    this.key = "spinmorph";
     this.name = 'Spin Morph';
     this.env = env;
 

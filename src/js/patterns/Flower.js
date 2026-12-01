@@ -195,8 +195,8 @@ class Flower {
   ];
 
   constructor(env) {
-    this.key = this.constructor.name.toLowerCase();
-    this.name = this.constructor.name;
+    this.key = "flower";
+    this.name = "Flower";
     this.env = env;
 
     this.max_r = 0.5 * Math.min(

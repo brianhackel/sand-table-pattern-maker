@@ -4,7 +4,7 @@ import * as Utilities from './utils/Utilities.js';
 class SineWaves {
 
   constructor(env) {
-    this.key = this.constructor.name.toLowerCase();
+    this.key = "sinewaves";
     this.name = "Sine Waves";
     this.env = env;
 

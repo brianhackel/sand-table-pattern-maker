@@ -19,6 +19,8 @@ fs.copyFile(srcPath, destPath, (err) => {
   let content = fs.readFileSync(destPath, 'utf8');
   content = content.replace('class SpiralZigZag', `class ${newFileName}`);
   content = content.replace('export default SpiralZigZag', `export default ${newFileName}`);
+  content = content.replace('this.key = "spiralzigzag"', `this.key = "${newFileName.toLowerCase()}"`);
+  content = content.replace('this.name = "SpiralZigZag"', `this.name = "${newFileName}"`);
   fs.writeFileSync(destPath, content, 'utf8');
 
   // Update index.js programmatically using the newFileName variable

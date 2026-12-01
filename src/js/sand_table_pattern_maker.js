@@ -10,6 +10,7 @@ import PathHelper from '@markroland/path-helper'
 import createGcode from './gCode.js';
 import thetaRho from './thetaRho.js';
 import { clampPath, fillPath } from './fitToTable.js';
+import parseGcode from './gCodeParse.js';
 
 // Set application version. Used to validate Local Storage
 const app_version = env.app.version;
@@ -63,6 +64,15 @@ var updateFillControls = () => {};
 var stretch_checkbox;
 
 let path_preview = [];
+
+// Path parsed from an uploaded G-code file chosen in OctoPrint's Files list.
+// While set it replaces the pattern preview; null otherwise.
+let file_preview_path = null;
+let file_preview_fresh = false;
+let file_preview_name = '';   // display name
+let file_preview_text = '';   // original G-code (for Download)
+let file_preview_file = '';   // OctoPrint path (for Send / Print)
+let file_preview_origin = 'local';
 
 // Flag for setting whether the pattern coordinates should be recalculated
 var recalculate_pattern = env.recalculate_pattern;
@@ -242,28 +252,34 @@ new p5((sketch) => {
       }
     }
 
-    // Optimize path
-    // Remove step sizes less than a threshold ("units")
-    path = raw_path;
-    if (typeof Patterns[selected_pattern].path_sampling_optimization !== 'undefined') {
-      path = optimizePath(
-        raw_path,
-        Patterns[selected_pattern].path_sampling_optimization
-      );
-    }
-
-    // Keep the path on the table. Optionally scale it up to fill the table
-    // first; whatever then overflows is clamped onto the perimeter.
-    if (env.table.format == "cartesian") {
-      if (fill_checkbox.checked()) {
-        path = fillPath(path, env, { stretch: stretch_checkbox.checked() });
+    if (file_preview_path) {
+      // Previewing an uploaded G-code file: show it exactly as it is
+      path = file_preview_path;
+    } else {
+      // Optimize path
+      // Remove step sizes less than a threshold ("units")
+      path = raw_path;
+      if (typeof Patterns[selected_pattern].path_sampling_optimization !== 'undefined') {
+        path = optimizePath(
+          raw_path,
+          Patterns[selected_pattern].path_sampling_optimization
+        );
       }
-      path = clampPath(path, env);
+
+      // Keep the path on the table. Optionally scale it up to fill the table
+      // first; whatever then overflows is clamped onto the perimeter.
+      if (env.table.format == "cartesian") {
+        if (fill_checkbox.checked()) {
+          path = fillPath(path, env, { stretch: stretch_checkbox.checked() });
+        }
+        path = clampPath(path, env);
+      }
     }
 
     // Preview (a freshly calculated path is subdivided for smoother animation)
     path_preview = path;
-    if (recalculated && path.length > 0) {
+    if ((recalculated || file_preview_fresh) && path.length > 0) {
+      file_preview_fresh = false;
       path_preview = PathHelp.dividePathComplete(path, 10);
     }
 
@@ -799,32 +815,75 @@ new p5((sketch) => {
       return;
     }
 
+    // Previewing an uploaded file: it is already on OctoPrint, so just select
+    // (and optionally print) it instead of uploading a copy
+    if (file_preview_path) {
+      if (path_exceeds_plotter(path)) {
+        notify("This file extends beyond the table (" + (max_x - min_x) + " x " + (max_y - min_y) + " " + units + "). It would drive the carriage out of bounds.", 'error');
+        return;
+      }
+      const run = () => {
+        const failed = (step) => (xhr) => notify("OctoPrint " + step + " failed: " + describeError(xhr), 'error');
+        // Select first, then start the job as a separate call (more reliable
+        // than passing the print flag through select)
+        client.files.select(file_preview_origin, file_preview_file)
+          .done(() => {
+            if (!print) {
+              notify("File selected in OctoPrint.", 'ok');
+              return;
+            }
+            client.job.start()
+              .done(() => notify("Print started.", 'ok'))
+              .fail(failed("start"));
+          })
+          .fail(failed("select"));
+      };
+      run();
+      return;
+    }
+
     const selected_pattern = pattern_select.value();
     if (Patterns[selected_pattern] === undefined || env.table.format != "cartesian") {
-      alert("Select a pattern with a cartesian table format first.");
+      notify("Select a pattern with a cartesian table format first.", 'error');
       return;
     }
 
     // Never send a path that would drive the carriage outside the table
     if (path_exceeds_plotter(path)) {
-      alert("This pattern extends beyond the table (" + (max_x - min_x) + " x " + (max_y - min_y) + " " + units + "). Adjust the pattern before sending.");
+      notify("This pattern extends beyond the table (" + (max_x - min_x) + " x " + (max_y - min_y) + " " + units + "). Adjust the pattern before sending.", 'error');
       return;
     }
 
-    if (print && !confirm("Upload this pattern and start printing now?")) {
-      return;
+    const upload = () => {
+      // Unique filename so repeated sends don't overwrite each other
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '');
+      const filename = "pattern-" + Patterns[selected_pattern].key + "-" + stamp + ".gcode";
+
+      const gcode = createGcode(env, Patterns[selected_pattern], path, gCodeCommand).join("\n");
+      const file = new File([gcode], filename, { type: "text/plain" });
+
+      client.files.upload("local", file, { filename: filename, select: true, print: print })
+        .done(() => notify(print ? "Upload complete. Print started." : "Upload complete and file selected in OctoPrint.", 'ok'))
+        .fail((xhr) => notify("OctoPrint upload failed: " + describeError(xhr), 'error'));
+    };
+    upload();
+  }
+
+  /**
+   * In-page status line (browsers can block alert() for a page)
+   */
+  function describeError(xhr) {
+    if (!xhr || !xhr.status) {
+      return "unknown error";
     }
+    return xhr.status + " " + xhr.statusText + (xhr.responseText ? " - " + String(xhr.responseText).slice(0, 200) : "");
+  }
 
-    // Unique filename so repeated sends don't overwrite each other
-    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '');
-    const filename = "pattern-" + Patterns[selected_pattern].key + "-" + stamp + ".gcode";
-
-    const gcode = createGcode(env, Patterns[selected_pattern], path, gCodeCommand).join("\n");
-    const file = new File([gcode], filename, { type: "text/plain" });
-
-    client.files.upload("local", file, { filename: filename, select: true, print: print })
-      .done(() => alert(print ? "Upload complete. Print started." : "Upload complete and file selected in OctoPrint."))
-      .fail((xhr) => alert("OctoPrint upload failed: " + (xhr && xhr.status ? xhr.status + " " + xhr.statusText : "unknown error")));
+  function notify(message, kind) {
+    const el = document.getElementById('send-status');
+    el.className = kind;
+    el.textContent = message;
+    el.hidden = false;
   }
 
   /**
@@ -832,6 +891,17 @@ new p5((sketch) => {
    */
   function download()
   {
+
+    // Previewing an uploaded file: download it as it is
+    if (file_preview_path) {
+      const dot = file_preview_name.lastIndexOf('.');
+      sketch.save(
+        file_preview_text.split(/\r?\n/),
+        dot > 0 ? file_preview_name.slice(0, dot) : file_preview_name,
+        dot > 0 ? file_preview_name.slice(dot + 1) : "gcode"
+      );
+      return;
+    }
 
     // Set filename
     let filename = "pattern";
@@ -901,6 +971,47 @@ function setupEmbeddedLayout() {
   resize();
 }
 setupEmbeddedLayout();
+
+/**
+ * G-code file preview. OctoPrint's Files list (octoprint_sandtable's
+ * sandtable_files.js) posts a file's G-code here; show it in place of the
+ * pattern, with the plotter/input controls hidden, until "Done" is clicked.
+ */
+function setFilePreview(name, text, file, origin) {
+  if (name === null) {
+    file_preview_path = null;
+  } else {
+    file_preview_path = parseGcode(text, env);
+    file_preview_name = name;
+    file_preview_text = text;
+    file_preview_file = file || name;
+    file_preview_origin = origin || 'local';
+    file_preview_fresh = true;
+    pattern_step = 0;
+    document.getElementById('file-preview-name').textContent = name;
+  }
+  document.getElementById('file-preview-banner').hidden = file_preview_path === null;
+  document.body.classList.toggle('previewing-file', file_preview_path !== null);
+  const controller = document.querySelector('#playbackController');
+  if (controller && file_preview_path) {
+    controller.max = file_preview_path.length;
+  } else {
+    // Back to the pattern: have the next frame recalculate it
+    recalculate_pattern = true;
+  }
+}
+
+if (getOctoPrint()) {
+  window.addEventListener('message', (event) => {
+    const msg = event.data;
+    if (event.origin !== window.location.origin || event.source !== window.parent
+        || !msg || msg.type !== 'sandtable-preview-gcode' || typeof msg.text !== 'string') {
+      return;
+    }
+    setFilePreview(String(msg.name), msg.text, msg.path && String(msg.path), msg.origin && String(msg.origin));
+  });
+  document.getElementById('file-preview-back').addEventListener('click', () => setFilePreview(null));
+}
 
 /**
  * Check to see if the path exceeds the plotter dimensions
