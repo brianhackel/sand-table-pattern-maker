@@ -4,8 +4,9 @@ import * as Utilities from './utils/Utilities.js';
 class SpiralZigZag {
 
   constructor(env) {
-    this.key = this.constructor.name.toLowerCase();
-    this.name = this.constructor.name;
+    // Literal strings, not constructor.name: the production build minifies class names
+    this.key = "spiralzigzag";
+    this.name = "SpiralZigZag";
     this.env = env;
 
     this.max_r = 0.5 * Math.min(

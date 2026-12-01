@@ -21,8 +21,9 @@ class SandTablePlugin(
         ]
 
     def get_assets(self):
-        # The built app lives in static/app (see `npm run build:octoprint`)
-        return dict()
+        # The built app lives in static/app (see `npm run build:octoprint`).
+        # sandtable_files.js adds the "Preview on sand table" button to the Files list.
+        return dict(js=["js/sandtable_files.js"])
 
     def get_update_information(self):
         return dict()
