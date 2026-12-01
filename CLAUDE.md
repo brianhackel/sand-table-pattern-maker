@@ -49,6 +49,7 @@ To add a pattern: run `create-new.js` (copies `SpiralZigZag.js` as a template an
 
 - Only the Python plugin and template need an OctoPrint restart; app (JS/CSS) changes just need a rebuild, deploy and browser hard-refresh.
 - The app runs in a same-origin iframe. `getOctoPrint()` in `sand_table_pattern_maker.js` returns the parent's `OctoPrint` client; when it exists the app adds the "Send to OctoPrint" / "Send and Print" buttons (upload via `OctoPrint.files.upload`, so no API key) and an `embedded` body class that stacks the layout (see the end of `main.css`) and auto-sizes the iframe. Outside OctoPrint (GitHub Pages) only Download shows.
+- Sent G-code is uploaded to the `generated/` folder in OctoPrint's Files list; after each send `pruneGenerated()` deletes our own `pattern-*-<stamp>.gcode` files beyond the newest 25 or older than 14 days (constants at the top of the sketch). Client-side only, so move it into the plugin if generation ever happens server-side.
 - Sending is blocked if `path_exceeds_plotter()` is true.
 - G-code format matches the table's working files: `G90`, `G1 F2000`, then absolute `G1 X.. Y..` moves, no homing or footer.
 

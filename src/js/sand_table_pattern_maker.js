@@ -65,6 +65,11 @@ var stretch_checkbox;
 
 let path_preview = [];
 
+// Sent G-code goes into this OctoPrint folder; older files are pruned after each send
+const GENERATED_DIR = 'generated';
+const GENERATED_MAX_FILES = 25;
+const GENERATED_MAX_AGE_DAYS = 14;
+
 // Path parsed from an uploaded G-code file chosen in OctoPrint's Files list.
 // While set it replaces the pattern preview; null otherwise.
 let file_preview_path = null;
@@ -862,11 +867,47 @@ new p5((sketch) => {
       const gcode = createGcode(env, Patterns[selected_pattern], path, gCodeCommand).join("\n");
       const file = new File([gcode], filename, { type: "text/plain" });
 
-      client.files.upload("local", file, { filename: filename, select: true, print: print })
-        .done(() => notify(print ? "Upload complete. Print started." : "Upload complete and file selected in OctoPrint.", 'ok'))
+      client.files.upload("local", file, { filename: filename, path: GENERATED_DIR, select: true, print: print })
+        .done(() => {
+          notify(print ? "Upload complete. Print started." : "Upload complete and file selected in OctoPrint.", 'ok');
+          pruneGenerated(client, filename);
+        })
         .fail((xhr) => notify("OctoPrint upload failed: " + describeError(xhr), 'error'));
     };
-    upload();
+
+    // Make sure the folder exists first (an "already exists" failure is fine)
+    client.files.createFolder("local", GENERATED_DIR).always(upload);
+  }
+
+  /**
+   * Delete old generated files from the OctoPrint `generated` folder: anything
+   * past the newest GENERATED_MAX_FILES or older than GENERATED_MAX_AGE_DAYS.
+   * Only touches files named like the ones this app uploads, never keeps
+   * `keep` out of the deletes, and ignores all errors (e.g. 409 when a file
+   * is selected or printing) so it can never disturb a send.
+   */
+  function pruneGenerated(client, keep) {
+    const name_pattern = /^pattern-[A-Za-z0-9_-]+-(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})\.gcode$/;
+    const cutoff = Date.now() - GENERATED_MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
+
+    client.files.get("local", GENERATED_DIR).done((folder) => {
+      const entries = [];
+      (folder.children || []).forEach((child) => {
+        const m = name_pattern.exec(child.name);
+        if (m && child.name !== keep) {
+          // Filename stamp is UTC (toISOString)
+          entries.push({ name: child.name, time: Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5], m[6]) });
+        }
+      });
+      entries.sort((a, b) => b.time - a.time);
+
+      // `keep` (the new upload) counts toward the limit
+      entries.forEach((entry, i) => {
+        if (i >= GENERATED_MAX_FILES - 1 || entry.time < cutoff) {
+          client.files.delete("local", GENERATED_DIR + "/" + entry.name);
+        }
+      });
+    });
   }
 
   /**
@@ -879,11 +920,21 @@ new p5((sketch) => {
     return xhr.status + " " + xhr.statusText + (xhr.responseText ? " - " + String(xhr.responseText).slice(0, 200) : "");
   }
 
+  let notify_timers = [];
   function notify(message, kind) {
     const el = document.getElementById('send-status');
+    notify_timers.forEach(clearTimeout);
+    notify_timers = [];
     el.className = kind;
     el.textContent = message;
     el.hidden = false;
+
+    // Success messages linger briefly, fade out slowly, then hide.
+    // Errors stay until replaced.
+    if (kind === 'ok') {
+      notify_timers.push(setTimeout(() => el.classList.add('fading'), 3000));
+      notify_timers.push(setTimeout(() => { el.hidden = true; }, 6200));
+    }
   }
 
   /**

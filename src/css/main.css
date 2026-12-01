@@ -193,6 +193,7 @@ button:focus-visible {
   border-left: 3px solid rgb(128, 164, 200);
 }
 #send-status[hidden] { display: none; }
+#send-status.fading  { opacity: 0; transition: opacity 3s ease-out; }
 #send-status.ok      { background-color: rgb(24, 64, 40); border-left-color: #62c462; }
 #send-status.error   { background-color: rgb(90, 30, 30); border-left-color: #ee5f5b; }
 
