@@ -52,7 +52,12 @@ function gCodeHeader(env, pattern) {
   const entries = Object.entries(pattern.config)
   for (const [param, content] of entries) {
     const value = (content !== null && typeof content === "object" && "value" in content) ? content.value : content;
-    header = header.concat([`; - ${param}: ${value}`]);
+    // Multi-line values (e.g. text) must stay on comment lines
+    const valueLines = String(value).split(/\r?\n/);
+    header.push(`; - ${param}: ${valueLines[0]}`);
+    for (const line of valueLines.slice(1)) {
+      header.push(`;   ${line}`);
+    }
   }
 
   header = header.concat([
