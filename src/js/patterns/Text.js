@@ -1,3 +1,12 @@
+import { STYLES, CAP_HEIGHT, buildTextPath, pathBounds } from './utils/TextLayout.js';
+
+/**
+ * Text
+ *
+ * Single-stroke lettering built from the Hershey fonts: cursive script,
+ * sans/serif lines, and outlined block/stencil letters. The path never lifts,
+ * so connections between letters and lines are drawn (or retraced).
+ */
 class Text {
 
   constructor(env) {
@@ -8,24 +17,18 @@ class Text {
 
     this.env = env;
 
-    this.char_width = 1.5 * env.ball.diameter;
-    this.char_height = this.char_width * 2;
-    this.line_height = 2 * this.char_height;
-
+    // Order matters: draw() looks the inputs up by their `name` attribute,
+    // which matches the keys here
     this.config = {
-      "scale": {
-        "name": "Scale",
+      "style": {
+        "name": "Style",
         "value": null,
         "input": {
-          "type": "createSlider",
-          "params" : [
-            0.8,
-            1.2,
-            1.0,
-            0.1
-          ],
-          "class": "slider",
-          "displayValue": true
+          "type": "createSelect",
+          "options": Object.fromEntries(
+            Object.entries(STYLES).map(([key, style]) => [key, style.label])
+          ),
+          "class": "select"
         }
       },
       "text": {
@@ -34,11 +37,112 @@ class Text {
         "input": {
           "type": "createTextarea",
           "attributes" : {
-            "rows": 11,
+            "rows": 6,
             "cols": 22,
           },
-          "value" : "HELLO\nWORLD",
+          "value" : "Hello\nWorld",
           "params" : []
+        }
+      },
+      "align": {
+        "name": "Align",
+        "value": null,
+        "input": {
+          "type": "createSelect",
+          "options": {
+            "center": "Center",
+            "left": "Left",
+            "right": "Right"
+          },
+          "class": "select"
+        }
+      },
+      "size": {
+        "name": "Letter Height",
+        "value": null,
+        "input": {
+          "type": "createSlider",
+          "params" : [
+            15,
+            120,
+            40,
+            1
+          ],
+          "class": "slider",
+          "displayValue": true
+        }
+      },
+      "fit": {
+        "name": "Fit to Table",
+        "value": null,
+        "input": {
+          "type": "createCheckbox",
+          "attributes" : [{
+            "type" : "checkbox",
+            "checked" : null
+          }],
+          "params": [0, 1, 0],
+          "displayValue": false
+        }
+      },
+      "tracking": {
+        "name": "Letter Spacing",
+        "value": null,
+        "input": {
+          "type": "createSlider",
+          "params" : [
+            -6,
+            12,
+            0,
+            0.5
+          ],
+          "class": "slider",
+          "displayValue": true
+        }
+      },
+      "line_spacing": {
+        "name": "Line Spacing",
+        "value": null,
+        "input": {
+          "type": "createSlider",
+          "params" : [
+            0.6,
+            2.0,
+            1.0,
+            0.05
+          ],
+          "class": "slider",
+          "displayValue": true
+        }
+      },
+      "smoothing": {
+        "name": "Smoothing",
+        "value": null,
+        "input": {
+          "type": "createSlider",
+          "params" : [
+            0,
+            3,
+            1,
+            1
+          ],
+          "class": "slider",
+          "displayValue": true
+        }
+      },
+      "thickness": {
+        "name": "Block Thickness",
+        "value": null,
+        "input": {
+          "type": "createSlider",
+          "params" : [
+            0.1,
+            0.5,
+            0.28,
+            0.02
+          ],
+          "class": "slider",
+          "displayValue": true
         }
       }
     };
@@ -46,498 +150,93 @@ class Text {
     this.path = [];
   }
 
+  /**
+   * Read a control's element by its `name` attribute
+   */
+  control(name) {
+    return document.querySelector('#pattern-controls [name="' + name + '"]');
+  }
+
+  /**
+   * Show a value next to a slider
+   */
+  display(name, text) {
+    const span = this.control(name).parentElement.querySelector('span');
+    if (span) {
+      span.innerHTML = text;
+    }
+  }
+
   draw() {
 
-    // Initialize return value - the path array
-    // This stores the x,y coordinates for each step
-    let path = new Array();
-
-    // Update object
-    this.config.scale.value = parseFloat(document.querySelector('#pattern-controls > div:nth-child(1) > input').value);
-    this.config.text.value = document.querySelector('#pattern-controls > div:nth-child(2) > textarea').value;
+    // Update object from the form
+    this.config.style.value = this.control("style").value;
+    this.config.text.value = this.control("text").value;
+    this.config.align.value = this.control("align").value;
+    this.config.size.value = parseFloat(this.control("size").value);
+    this.config.fit.value = this.control("fit").checked;
+    this.config.tracking.value = parseFloat(this.control("tracking").value);
+    this.config.line_spacing.value = parseFloat(this.control("line_spacing").value);
+    this.config.smoothing.value = parseInt(this.control("smoothing").value);
+    this.config.thickness.value = parseFloat(this.control("thickness").value);
 
     // Display
-    document.querySelector('#pattern-controls > div.pattern-control:nth-child(1) > span').innerHTML = Math.round(this.config.scale.value * 100) + "%";
+    this.display("size", this.config.fit.value ? "auto" : this.config.size.value + " mm");
+    this.display("tracking", this.config.tracking.value);
+    this.display("line_spacing", Math.round(this.config.line_spacing.value * 100) + "%");
+    this.display("smoothing", this.config.smoothing.value === 0 ? "off" : this.config.smoothing.value);
+    this.display("thickness", Math.round(this.config.thickness.value * 100) + "%");
+
+    return this.calc(this.config.text.value, {
+      style: this.config.style.value,
+      align: this.config.align.value,
+      size: this.config.size.value,
+      fit: this.config.fit.value,
+      tracking: this.config.tracking.value,
+      lineSpacing: this.config.line_spacing.value,
+      smoothing: this.config.smoothing.value,
+      thickness: this.config.thickness.value
+    });
+  }
+
+  /**
+   * Build the text path, scaled to millimeters and centered on (0, 0)
+   *
+   * @param {string} text
+   * @param {object} options see buildTextPath() plus
+   *   size  letter (cap) height in mm
+   *   fit   scale the text to fill the table instead of using `size`
+   */
+  calc(text, options) {
 
     // Return single-point path if string is empty
     // This prevents the main "draw" function from breaking
-    if (this.config.text.value < 1) {
-      path = [[0,0]];
-      return path;
+    if (text.trim().length === 0) {
+      return [[0, 0]];
     }
 
-    // Adjust size
-    this.char_width = (1.5 * this.env.ball.diameter) * this.config.scale.value;
-    this.char_height = 2 * this.char_width;
-    this.line_height = 2 * this.char_height;
+    const raw = buildTextPath(text, options);
+    const box = pathBounds(raw);
 
-    // Split string by line
-    let lines = this.config.text.value.split("\n");
-    let x = 0;
-    let y = 0;
-
-    // Loop through lines and split by comma
-    for (var i = 0; i < lines.length; i++) {
-
-      // Loop through text string and build each character
-      let j_max = lines[i].length;
-      for (var j = 0; j < j_max; j++) {
-
-        // Get the path for the current character
-        path = path.concat(this.draw_character(x, y, lines[i].charAt(j)));
-
-        // Increment the x position by the character width
-        x += this.char_width;
-
-        // Add connector if not the last letter
-        if (j != (j_max-1)) {
-          path.push([x, y]);
-
-          const spacing_option = 1;
-          if (spacing_option == 1) {
-
-            // Move straight to the next character location
-            x += this.char_width;
-            path.push([x, y]);
-
-          } else if (spacing_option == 2) {
-
-            // Go down and up to the next character location (using a smaller spacing)
-            path.push([x, y - (0.125 * this.char_height)]);
-            x += (0.5 * this.char_width);
-            path.push([x, y - (0.125 * this.char_height)]);
-          }
-        }
-      }
-
-      // Start a new line
-      if (i < lines.length-1) {
-        path = path.concat([
-          [x + 0.75 * this.char_width, y],
-          [x + 0.75 * this.char_width, y - 0.5 * this.char_height],
-          [-0.75 * this.char_width, y - 0.5 * this.char_height],
-          [-0.75 * this.char_width, y - this.line_height],
-          [0, y - this.line_height]
-        ]);
-        x = 0;
-        y -= this.line_height;
-      }
+    // Font units -> mm
+    let scale = options.size / CAP_HEIGHT;
+    if (options.fit) {
+      const margin = this.env.ball.diameter / 2;
+      const width = this.env.table.x.max - this.env.table.x.min - 2 * margin;
+      const height = this.env.table.y.max - this.env.table.y.min - 2 * margin;
+      scale = Math.min(
+        width / Math.max(box.maxX - box.minX, 1e-6),
+        height / Math.max(box.maxY - box.minY, 1e-6)
+      );
     }
 
-    // Center path
-    var text_width = Math.max(...path.map(function(value) { return value[0]; }));
-    path = this.translate_path(path, -text_width/2, -this.char_height/2 + ((lines.length-1) * this.line_height)/2);
-
-    return path;
-  }
-
-  draw_character(x, y, character) {
-
-    // Initialize path
-    let path = new Array();
-
-    // Convert to upper case
-    character = character.toUpperCase();
-
-    // Character definitions
-    switch(character) {
-      case " ":
-        path = [
-          [0, 0],
-          [1.0, 0]
-        ];
-        break;
-      case "\n":
-        path = [];
-        break;
-      case "A":
-        path = [
-          [0, 0],
-          [0.5, 1.0],
-          [0.75, 0.5],
-          [0.25, 0.5],
-          [0.75, 0.5],
-          [1.0, 0]
-        ];
-        break;
-      case "B":
-        path = [
-          [0, 0],
-          [0, 1.0],
-          [0.75, 1.0],
-          [1.0, 0.875],
-          [1.0, 0.625],
-          [0.75, 0.5],
-          [0, 0.5],
-          [0.75, 0.5],
-          [1.0, 0.325],
-          [1.0, 0.125],
-          [0.75, 0],
-          [0, 0]
-        ];
-        break;
-      case "C":
-        path = [
-          [0, 0],
-          [0.25, 0],
-          [0, 0.25],
-          [0, 0.75],
-          [0.25, 1.0],
-          [0.75, 1.0],
-          [1.0, 0.75],
-          [0.75, 1.0],
-          [0.25, 1.0],
-          [0, 0.75],
-          [0, 0.25],
-          [0.25, 0],
-          [0.75, 0],
-          [1.0, 0.25],
-          [0.75, 0]
-        ];
-        break;
-      case "D":
-        path = [
-          [0, 0],
-          [0, 1.0],
-          [0.25, 1.0],
-          [0.75, 1.0],
-          [1.0, 0.75],
-          [1.0, 0.25],
-          [0.75, 0],
-          [0, 0],
-          [0.75, 0]
-        ];
-        break;
-      case "E":
-        path = [
-          [0, 0],
-          [0, 1.0],
-          [1.0, 1.0],
-          [1.0, 0.875],
-          [1.0, 1.0],
-          [0, 1.0],
-          [0, 0.5],
-          [0.75, 0.5],
-          [0, 0.5],
-          [0, 0],
-          [1.0, 0],
-          [1.0, 0.125],
-          [1.0, 0]
-        ];
-        break;
-      case "F":
-        path = [
-          [0, 0],
-          [0, 1.0],
-          [1.0, 1.0],
-          [1.0, 0.875],
-          [1.0, 1.0],
-          [0, 1.0],
-          [0, 0.5],
-          [0.75, 0.5],
-          [0.75, 0.625],
-          [0.75, 0.375],
-          [0.75, 0.5],
-          [0, 0.5],
-          [0, 0]
-        ];
-        break;
-      case "G":
-        path = [
-          [0, 0],
-          [0.25, 0],
-          [0, 0.25],
-          [0, 0.75],
-          [0.25, 1.0],
-          [0.75, 1.0],
-          [1.0, 0.75],
-          [0.75, 1.0],
-          [0.25, 1.0],
-          [0, 0.75],
-          [0, 0.25],
-          [0.25, 0],
-          [0.75, 0],
-          [1.0, 0.25],
-          [1.0, 0.5],
-          [0.75, 0.5],
-          [1.0, 0.5],
-          [1.0, 0.25],
-          [0.75, 0]
-        ];
-        break;
-      case "H":
-        path = [
-          [0, 0],
-          [0, 1.0],
-          [0, 0.5],
-          [1.0, 0.5],
-          [1.0, 1.0],
-          [1.0, 0]
-        ];
-        break;
-      case "I":
-        path = [
-          [0.25, 0],
-          [0.5, 0],
-          [0.5, 1.0],
-          [0.25, 1.0],
-          [0.75, 1.0],
-          [0.5, 1.0],
-          [0.5, 0],
-          [0.25, 0]
-        ];
-        break;
-      case "J":
-        path = [
-          [0, 0],
-          [0.25, 0],
-          [0, 0.25],
-          [0.25, 0],
-          [0, 0],
-          [0.5, 0],
-          [0.75, 0.25],
-          [0.75, 1.0],
-          [0.5, 1.0],
-          [1.0, 1.0],
-          [0.75, 1.0],
-          [0.75, 0.25],
-          [0.5, 0],
-          [1.0, 0]
-        ];
-        break;
-      case "K":
-        path = [
-          [0, 0],
-          [0, 1.0],
-          [0, 0.5],
-          [1.0, 1.0],
-          [0, 0.5],
-          [1.0, 0],
-        ];
-        break;
-      case "L":
-        path = [
-          [0, 0],
-          [0, 1.0],
-          [0, 0],
-          [1.0, 0],
-          [1.0, 0.125],
-          [1.0, 0]
-        ];
-        break;
-      case "M":
-        path = [
-          [0, 0],
-          [0, 1.0],
-          [0.5, 0.5],
-          [1.0, 1.0],
-          [1.0, 0]
-        ];
-        break;
-      case "N":
-        path = [
-          [0, 0],
-          [0, 1.0],
-          [1.0, 0],
-          [1.0, 1.0],
-          [1.0, 0]
-        ];
-        break;
-      case "O":
-        path = [
-          [0, 0],
-          [0.25, 0],
-          [0.75, 0],
-          [1.0, 0.25],
-          [1.0, 0.75],
-          [0.75, 1.0],
-          [0.25, 1.0],
-          [0, 0.75],
-          [0, 0.25],
-          [0.25, 0],
-          [0.75, 0],
-          [1.0, 0]
-        ];
-        break;
-      case "P":
-        path = [
-          [0, 0],
-          [0, 1.0],
-          [0.75, 1.0],
-          [1.0, 0.875],
-          [1.0, 0.625],
-          [0.75, 0.5],
-          [0, 0.5],
-          [0, 0]
-        ];
-        break;
-      case "Q":
-        path = [
-          [0, 0],
-          [0.25, 0],
-          [0.75, 0],
-          [1.0, 0.25],
-          [1.0, 0.75],
-          [0.75, 1.0],
-          [0.25, 1.0],
-          [0, 0.75],
-          [0, 0.25],
-          [0.25, 0],
-          [0.75, 0],
-          [0.5, 0.25],
-          [1.0, -0.25],
-          [0.75, 0],
-          [1.0, 0]
-        ];
-        break;
-      case "R":
-        path = [
-          [0, 0],
-          [0, 1.0],
-          [0.75, 1.0],
-          [1.0, 0.875],
-          [1.0, 0.625],
-          [0.75, 0.5],
-          [0, 0.5],
-          [0.75, 0.5],
-          [1.0, 0]
-        ];
-        break;
-      case "S":
-        path = [
-          [0.25, 0],
-          [0, 0.125],
-          [0.25, 0],
-          [0.75, 0],
-          [1.0, 0.125],
-          [1.0, 0.325],
-          [0.75, 0.5],
-          [0.25, 0.5],
-          [0, 0.625],
-          [0, 0.875],
-          [0.25, 1.0],
-          [0.75, 1.0],
-          [1.0, 0.875],
-          [0.75, 1.0],
-          [0.25, 1.0],
-          [0, 0.875],
-          [0, 0.625],
-          [0.25, 0.5],
-          [0.75, 0.5],
-          [1.0, 0.325],
-          [1.0, 0.125],
-          [0.75, 0],
-        ];
-        break;
-      case "T":
-        path = [
-          [0, 0],
-          [0.5, 0],
-          [0.5, 1.0],
-          [0, 1.0],
-          [1.0, 1.0],
-          [0.5, 1.0],
-          [0.5, 0]
-        ];
-        break;
-      case "U":
-        path = [
-          [0, 0],
-          [0.25, 0],
-          [0, 0.25],
-          [0, 1.0],
-          [0, 0.25],
-          [0.25, 0],
-          [0.75, 0],
-          [1.0, 0.25],
-          [1.0, 1.0],
-          [1.0, 0.25],
-          [0.75, 0]
-        ];
-        break;
-      case "V":
-        path = [
-          [0, 0],
-          [0.5, 0],
-          [0, 1.0],
-          [0.5, 0],
-          [1.0, 1.0],
-          [0.5, 0]
-        ];
-        break;
-      case "W":
-        path = [
-          [0, 0],
-          [0, 1.0],
-          [0, 0],
-          [0.5, 0.5],
-          [1.0, 0],
-          [1.0, 1.0],
-          [1.0, 0]
-        ];
-        break;
-      case "X":
-        path = [
-          [0, 0],
-          [0.5, 0.5],
-          [0, 1.0],
-          [0.5, 0.5],
-          [1.0, 1.0],
-          [0.5, 0.5],
-          [1.0, 0]
-        ];
-        break;
-      case "Y":
-        path = [
-          [0, 0],
-          [0.5, 0],
-          [0.5, 0.5],
-          [0, 1.0],
-          [0.5, 0.5],
-          [1.0, 1.0],
-          [0.5, 0.5],
-          [0.5, 0]
-        ];
-        break;
-      case "Z":
-        path = [
-          [0, 0],
-          [1.0, 1.0],
-          [0, 1.0],
-          [1.0, 1.0],
-          [0, 0],
-          [1.0, 0]
-        ];
-        break;
-      default:
-        path = [
-          [0, 0],
-          [0, 1.0],
-          [1.0, 1.0],
-          [1.0, 0],
-          [0, 0],
-          [1.0, 0]
-        ];
-    }
-
-    // Scale character
-    path.forEach(function(coordinate, index, path) {
-      path[index][0] = coordinate[0] * this.char_width;
-      path[index][1] = coordinate[1] * this.char_height;
-    }, this);
-
-    // Move each character coordinate over
-    path = this.translate_path(path, x, y);
-
-    return path;
-  }
-
-  translate_path(path, x, y) {
-    path.forEach(function(part, index) {
-      this[index][0] += x;
-      this[index][1] += y;
-    }, path);
-    return path;
+    // Scale and center the bounding box on the origin
+    const cx = (box.minX + box.maxX) / 2;
+    const cy = (box.minY + box.maxY) / 2;
+    return raw.map((point) => [
+      (point[0] - cx) * scale,
+      (point[1] - cy) * scale
+    ]);
   }
 
 }
