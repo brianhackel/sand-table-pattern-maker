@@ -14,7 +14,8 @@
 
 const TAU = Math.PI * 2;
 const POINTS_PER_WAVE = 24;
-const SMALLEST_SWING = 2; // in ball diameters; the drawing ends when the swing shrinks to this
+const MAX_PASSES = 4; // the drawing ends before any ball-sized square has more passes than this (crossings are fine)
+const NEW_PASS_GAP = 6; // half-ball checks of line that must go by before a return to a square is a new pass
 
 class Harmonograph {
 
@@ -43,7 +44,7 @@ class Harmonograph {
       "detune": slider("Detune", 0, 0.1, 0.02, 0.005),
       "phase": slider("Phase", 0, 360, 90, 1),
       "decay": slider("Decay", 0, 5, 3, 0.1),
-      "cycles": slider("Length", 2, 40, 12, 1),
+      "cycles": slider("Length", 2, 40, 5, 1),
       "reverse": {
         "name": "Reverse",
         "value": null,
@@ -104,7 +105,7 @@ class Harmonograph {
    * @param {number} detune How far the second pendulum on each axis is out of tune (fraction)
    * @param {number} phase Phase of the Y pendulums, in degrees
    * @param {number} decay The swing shrinks to e^-decay of its size by the end
-   *   (the drawing stops early if the swing gets too small for the ball)
+   *   (the drawing stops early if it gets too crowded for the ball)
    * @param {number} cycles How many cycles to draw
    **/
   calc(freqX, freqY, detune, phase, decay, cycles) {
@@ -112,26 +113,58 @@ class Harmonograph {
     const halfH = this.height / 2;
     const offset = (phase / 360) * TAU;
 
-    // Stop once the swing is down to a couple of ball diameters: past that the
-    // loops pile up in the middle with no room between tracks for the ball
-    let end = cycles;
-    const minFade = (SMALLEST_SWING * this.env.ball.diameter) / halfH;
-    if (decay > 0 && minFade < 1) {
-      end = Math.min(cycles, (cycles * -Math.log(minFade)) / decay);
-    }
-
-    const steps = Math.ceil(end * (Math.max(freqX, freqY) * (1 + detune)) * POINTS_PER_WAVE);
+    const steps = Math.ceil(cycles * (Math.max(freqX, freqY) * (1 + detune)) * POINTS_PER_WAVE);
     const path = [];
 
+    // The loops pile up wherever the swing shrinks, which is usually the middle.
+    // Count how many separate times the line passes through each ball-sized
+    // square of the table, and stop before any square gets too many passes.
+    // The line is checked every half ball; coming back to a square after at
+    // least NEW_PASS_GAP checks away counts as a new pass.
+    const ball = this.env.ball.diameter;
+    const squares = new Map();
+    let checks = 0;
+    const crowdedAt = (x, y) => {
+      checks++;
+      const key = Math.floor((x + halfW) / ball) + ',' + Math.floor((y + halfH) / ball);
+      const square = squares.get(key);
+      if (!square) {
+        squares.set(key, { passes: 1, lastCheck: checks });
+        return false;
+      }
+      if (checks - square.lastCheck > NEW_PASS_GAP) {
+        square.passes++;
+      }
+      square.lastCheck = checks;
+      return square.passes > MAX_PASSES;
+    };
+    let last = null;
+
     for (let i = 0; i <= steps; i++) {
-      const t = (end * i) / steps;
+      const t = (cycles * i) / steps;
       const fade = Math.exp((-decay * t) / cycles);
 
       // Two pendulums per axis, each half the swing, so the peak is the table edge
       const x = 0.5 * (Math.sin(TAU * freqX * t) + Math.sin(TAU * freqX * (1 + detune) * t));
       const y = 0.5 * (Math.sin(TAU * freqY * t + offset) + Math.sin(TAU * freqY * (1 - detune) * t + offset));
+      const point = [halfW * fade * x, halfH * fade * y];
 
-      path.push([halfW * fade * x, halfH * fade * y]);
+      if (last) {
+        // Walk the new segment in half-ball steps
+        const length = Math.hypot(point[0] - last[0], point[1] - last[1]);
+        const pieces = Math.max(1, Math.ceil(length / (ball / 2)));
+        let crowded = false;
+        for (let k = 1; k <= pieces && !crowded; k++) {
+          const f = k / pieces;
+          crowded = crowdedAt(last[0] + (point[0] - last[0]) * f, last[1] + (point[1] - last[1]) * f);
+        }
+        if (crowded) {
+          break;
+        }
+      }
+
+      path.push(point);
+      last = point;
     }
 
     return path;
