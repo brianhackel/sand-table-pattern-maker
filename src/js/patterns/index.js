@@ -19,6 +19,7 @@ import Gcode from './Gcode.js';
 import Gravity from './Gravity.js';
 import Harmonograph from './Harmonograph.js';
 import Heart from './Heart.js';
+import ImagePattern from './Image.js';
 import Karesansui from './Karesansui.js';
 import Lissajous from './Lissajous.js';
 import LogarithmicSpiral from './LogarithmicSpiral.js';
@@ -64,6 +65,7 @@ const Patterns = {
   "gravity": new Gravity(env),
   "harmonograph": new Harmonograph(env),
   "heart": new Heart(),
+  "image": new ImagePattern(env),
   "karesansui": new Karesansui(env),
   "lissajous": new Lissajous(env),
   "logspiral": new LogarithmicSpiral(env),

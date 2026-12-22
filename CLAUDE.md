@@ -44,6 +44,8 @@ Each pattern (e.g. `Circle.js`) is a class taking `env` with:
 - `draw()` — reads UI values from the DOM, updates `config`, calls `calc`, returns the path. **It finds inputs by positional selectors** such as `#pattern-controls > div:nth-child(1) > input`, so the order of keys in `config` must match the selectors in `draw()`
 - `calc(...)` — pure algorithm returning the path coordinates (this is what the CLI calls)
 
+Input `type` can also be `createFileInput` (the Image pattern): the sketch calls the pattern's `handleFile(file, done)` and `done()` triggers a recalculation. The Image pattern looks its inputs up by `name` attribute rather than position.
+
 To add a pattern: run `create-new.js` (copies `SpiralZigZag.js` as a template and inserts sorted import + entry into `patterns/index.js`), then implement `config`/`draw`/`calc`. Convention is a `pattern/{Name}` git branch per pattern. Add it to the Patterns list in `readme.md`.
 
 ## OctoPrint plugin

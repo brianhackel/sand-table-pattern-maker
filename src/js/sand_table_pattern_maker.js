@@ -411,11 +411,22 @@ new p5((sketch) => {
         if (val.value) {
           control.input.selected(val.value);
         }
+      } else if (val.input.type == "createFileInput") {
+        // The pattern reads the file itself and calls back when it is ready
+        control.input = sketch.createFileInput((file) => {
+          Patterns[selected_pattern].handleFile(file, () => {
+            recalculate_pattern = true;
+          });
+        })
+        .attribute('name', key)
+        .attribute('accept', 'image/*')
+        .parent(control.div);
       } else if (val.input.type == "createSlider") {
         control.input = sketch.createSlider(
           val.input.params[0],
           val.input.params[1],
-          val.value ? val.value : val.input.params[2],
+          // A saved 0 is a real value, so only fall back when nothing is saved
+          (val.value !== null && val.value !== undefined) ? val.value : val.input.params[2],
           val.input.params[3]
         )
         .attribute('name', key)
