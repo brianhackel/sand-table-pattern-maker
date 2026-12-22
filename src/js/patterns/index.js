@@ -16,6 +16,7 @@ import Flower from './Flower.js';
 import Frame from './Frame.js';
 import Gcode from './Gcode.js';
 import Gravity from './Gravity.js';
+import Harmonograph from './Harmonograph.js';
 import Heart from './Heart.js';
 import Karesansui from './Karesansui.js';
 import Lissajous from './Lissajous.js';
@@ -58,6 +59,7 @@ const Patterns = {
   "frame": new Frame(env),
   "gcode": new Gcode(env),
   "gravity": new Gravity(env),
+  "harmonograph": new Harmonograph(env),
   "heart": new Heart(),
   "karesansui": new Karesansui(env),
   "lissajous": new Lissajous(env),

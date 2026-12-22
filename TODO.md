@@ -29,8 +29,8 @@ Open work for the OctoPrint sand table plugin. Ask Claude "what's left?" and it 
 - [ ] Rectangular-table patterns (branch `rectangular-patterns`, one at a time with a go/no-go after testing on the table):
   - [x] Mountain Ranges (replaced the original Ridgelines idea)
   - [x] Pipes (originally "Maze Trace")
-  - [ ] Space Filling Curves (replaces the old square-only Lindenmayer pattern; awaiting a test on the table)
-  - [ ] Harmonograph
+  - [x] Space Filling Curves (replaces the old square-only Lindenmayer pattern)
+  - [ ] Harmonograph (awaiting a test on the table)
   - [ ] Strange Attractor
   - [ ] Concentric Morph
 - [x] "Fill the table" option: paths are always clamped to the table; a "Fill the table" checkbox scales the path uniformly to the table width (overflow is clamped onto the perimeter) and a "Stretch" sub-option scales x/y independently. (Implemented in `src/js/fitToTable.js`; needs a look on the real table)
