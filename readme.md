@@ -114,6 +114,7 @@ node ./scripts/optimize-thr.mjs {path_to_thr_file}
 - Lissajous Curve ([Lissajous Curves](https://en.wikipedia.org/wiki/Lissajous_curve))
 - Mountain Ranges (Layered Ridges and Sun)
 - Parametric ([Butterfly Curve](https://en.wikipedia.org/wiki/Butterfly_curve_(transcendental)))
+- Pipes (Maze Traced as One Continuous Pipe)
 - Rectangle
 - Rhodonea (Rose) Curve ([Rose Curve](https://en.wikipedia.org/wiki/Rose_(mathematics)))
 - Shape Morph

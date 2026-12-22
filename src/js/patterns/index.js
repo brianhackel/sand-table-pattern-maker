@@ -21,9 +21,9 @@ import Karesansui from './Karesansui.js';
 import Lindenmayer from './Lindenmayer.js';
 import Lissajous from './Lissajous.js';
 import LogarithmicSpiral from './LogarithmicSpiral.js';
-import MazeTrace from './MazeTrace.js';
 import MountainRanges from './MountainRanges.js';
 import Parametric from './Parametric.js';
+import Pipes from './Pipes.js';
 import Rectangle from './Rectangle.js';
 import Rhodonea from './Rhodonea.js';
 import ShapeMorph from './ShapeMorph.js';
@@ -63,9 +63,9 @@ const Patterns = {
   "lindenmayer": new Lindenmayer(env),
   "lissajous": new Lissajous(env),
   "logspiral": new LogarithmicSpiral(env),
-  "mazetrace": new MazeTrace(env),
   "mountainranges": new MountainRanges(env),
   "parametric": new Parametric(),
+  "pipes": new Pipes(env),
   "rectangle": new Rectangle(env),
   "rhodonea": new Rhodonea(env),
   "shapemorph": new ShapeMorph(env),

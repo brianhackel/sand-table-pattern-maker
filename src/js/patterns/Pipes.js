@@ -1,5 +1,5 @@
 /**
- * Maze Trace.
+ * Pipes (like the old Windows screen saver).
  *
  * A random maze (a spanning tree of grid cells) is generated, then the ball
  * traces all the way around it, hugging both sides of every corridor. Cutting
@@ -28,11 +28,11 @@ function mulberry32(seed) {
   };
 }
 
-class MazeTrace {
+class Pipes {
 
   constructor(env) {
-    this.key = "mazetrace";
-    this.name = "Maze Trace";
+    this.key = "pipes";
+    this.name = "Pipes";
     this.env = env;
     this.width = env.table.x.max - env.table.x.min;
     this.height = env.table.y.max - env.table.y.min;
@@ -249,4 +249,4 @@ class MazeTrace {
   }
 }
 
-export default MazeTrace;
+export default Pipes;

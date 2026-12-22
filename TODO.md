@@ -28,7 +28,7 @@ Open work for the OctoPrint sand table plugin. Ask Claude "what's left?" and it 
 - [x] New pattern Karesansui
 - [ ] Rectangular-table patterns (branch `rectangular-patterns`, one at a time with a go/no-go after testing on the table):
   - [x] Mountain Ranges (replaced the original Ridgelines idea)
-  - [ ] Maze Trace
+  - [x] Pipes (originally "Maze Trace")
   - [ ] Space-Filling Curve
   - [ ] Harmonograph
   - [ ] Strange Attractor
