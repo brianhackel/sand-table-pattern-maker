@@ -35,6 +35,7 @@ import Spiral from './Spiral.js';
 import SpiralZigZag from './SpiralZigZag.js';
 import Spokes from './Spokes.js';
 import Star from './Star.js';
+import StrangeAttractor from './StrangeAttractor.js';
 import Sunset from './Sunset.js';
 import Superellipse from './Superellipse.js';
 import Text from './Text.js';
@@ -78,6 +79,7 @@ const Patterns = {
   "spiralzigzag": new SpiralZigZag(env),
   "spokes": new Spokes(env),
   "star": new Star(env),
+  "strangeattractor": new StrangeAttractor(env),
   "sunset": new Sunset(env),
   "superellipse": new Superellipse(env),
   "text": new Text(env),

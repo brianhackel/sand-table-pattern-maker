@@ -31,7 +31,7 @@ Open work for the OctoPrint sand table plugin. Ask Claude "what's left?" and it 
   - [x] Pipes (originally "Maze Trace")
   - [x] Space Filling Curves (replaces the old square-only Lindenmayer pattern)
   - [x] Harmonograph
-  - [ ] Strange Attractor
+  - [ ] Strange Attractor (awaiting a test on the table)
   - [ ] Concentric Morph
 - [x] "Fill the table" option: paths are always clamped to the table; a "Fill the table" checkbox scales the path uniformly to the table width (overflow is clamped onto the perimeter) and a "Stretch" sub-option scales x/y independently. (Implemented in `src/js/fitToTable.js`; needs a look on the real table)
 - [ ] Sidebar "print me something" button that generates a pattern and starts a print
