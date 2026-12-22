@@ -14,6 +14,7 @@
 
 const TAU = Math.PI * 2;
 const POINTS_PER_WAVE = 24;
+const SMALLEST_SWING = 2; // in ball diameters; the drawing ends when the swing shrinks to this
 
 class Harmonograph {
 
@@ -103,6 +104,7 @@ class Harmonograph {
    * @param {number} detune How far the second pendulum on each axis is out of tune (fraction)
    * @param {number} phase Phase of the Y pendulums, in degrees
    * @param {number} decay The swing shrinks to e^-decay of its size by the end
+   *   (the drawing stops early if the swing gets too small for the ball)
    * @param {number} cycles How many cycles to draw
    **/
   calc(freqX, freqY, detune, phase, decay, cycles) {
@@ -110,11 +112,19 @@ class Harmonograph {
     const halfH = this.height / 2;
     const offset = (phase / 360) * TAU;
 
-    const steps = Math.ceil(cycles * (Math.max(freqX, freqY) * (1 + detune)) * POINTS_PER_WAVE);
+    // Stop once the swing is down to a couple of ball diameters: past that the
+    // loops pile up in the middle with no room between tracks for the ball
+    let end = cycles;
+    const minFade = (SMALLEST_SWING * this.env.ball.diameter) / halfH;
+    if (decay > 0 && minFade < 1) {
+      end = Math.min(cycles, (cycles * -Math.log(minFade)) / decay);
+    }
+
+    const steps = Math.ceil(end * (Math.max(freqX, freqY) * (1 + detune)) * POINTS_PER_WAVE);
     const path = [];
 
     for (let i = 0; i <= steps; i++) {
-      const t = (cycles * i) / steps;
+      const t = (end * i) / steps;
       const fade = Math.exp((-decay * t) / cycles);
 
       // Two pendulums per axis, each half the swing, so the peak is the table edge
