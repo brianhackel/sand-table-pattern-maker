@@ -39,6 +39,7 @@ There is no test suite. Requires Node >= 22.
 Each pattern (e.g. `Circle.js`) is a class taking `env` with:
 
 - `key`, `name` — `key` must match the lowercase key in `patterns/index.js`; `name` is the UI label
+- `fillsTable` (optional) — set `true` if the pattern already spans the table edge to edge; the sketch then hides the "Fill the table" / "Stretch" checkboxes for it
 - `config` — object of inputs; each has `name`, `value`, and `input` (`type` is a p5 creator like `createSlider`/`createCheckbox`, plus `params`, `class`, `displayValue`)
 - `draw()` — reads UI values from the DOM, updates `config`, calls `calc`, returns the path. **It finds inputs by positional selectors** such as `#pattern-controls > div:nth-child(1) > input`, so the order of keys in `config` must match the selectors in `draw()`
 - `calc(...)` — pure algorithm returning the path coordinates (this is what the CLI calls)

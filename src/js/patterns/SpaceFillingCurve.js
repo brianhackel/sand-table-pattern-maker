@@ -89,6 +89,7 @@ class SpaceFillingCurve {
     this.key = "spacefillingcurve";
     this.name = "Space Filling Curves";
     this.env = env;
+    this.fillsTable = true; // already spans the table edge to edge: hides "Fill the table"
     this.width = env.table.x.max - env.table.x.min;
     this.height = env.table.y.max - env.table.y.min;
 

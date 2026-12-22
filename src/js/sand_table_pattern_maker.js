@@ -151,11 +151,18 @@ new p5((sketch) => {
       .parent('#plotter-fill');
     // Filling makes no sense for free drawing: show it unchecked and disabled
     // (the saved preference is left alone and returns for other patterns)
+    // Patterns that already span the table edge to edge (they set `fillsTable`)
+    // have nothing to fill: the checkboxes are hidden and unchecked for them,
+    // and the saved preference returns for the other patterns.
     updateFillControls = () => {
+      const selected = Patterns[pattern_select.value()];
+      const fillsTable = !!(selected && selected.fillsTable);
       const freeDraw = pattern_select.value() === 'draw';
-      fill_checkbox.checked(freeDraw ? false : localStorage.getItem('fill') === 'true');
+      fill_checkbox.checked(freeDraw || fillsTable ? false : localStorage.getItem('fill') === 'true');
       fill_checkbox.elt.querySelector('input').disabled = freeDraw;
       stretch_checkbox.elt.querySelector('input').disabled = freeDraw || !fill_checkbox.checked();
+      fill_checkbox.elt.style.display = fillsTable ? 'none' : '';
+      stretch_checkbox.elt.style.display = fillsTable ? 'none' : '';
     };
     fill_checkbox.changed(() => {
       localStorage.setItem('fill', fill_checkbox.checked());
