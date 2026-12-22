@@ -9,8 +9,15 @@
  * Every turn is a superellipse, |x / a|^n + |y / b|^n = 1: n = 2 is an ellipse
  * and a large n is a rounded rectangle.
  *
+ * With Fill Corners on, the shape is grown until the outer turn would pass
+ * through the table's corners. The part that sticks out is pressed onto the
+ * table edge, so the first few turns run along the border and square off into
+ * the corners instead of leaving them empty.
+ *
  * Reverse draws it from the middle out.
  */
+
+import { clampPath } from '../fitToTable.js';
 
 const TAU = Math.PI * 2;
 const STEPS_PER_TURN = 180;
@@ -31,7 +38,7 @@ class ConcentricMorph {
     this.key = "concentricmorph";
     this.name = "Concentric Morph";
     this.env = env;
-    this.fillsTable = true; // already spans the table edge to edge: hides "Fill the table"
+    this.fillsTable = true; // spans the table edge to edge itself: hides "Fill the table"
     this.width = env.table.x.max - env.table.x.min;
     this.height = env.table.y.max - env.table.y.min;
 
@@ -46,15 +53,25 @@ class ConcentricMorph {
       }
     });
 
-    // Turns are at least a ball diameter apart in the narrow direction
-    const maxRings = Math.max(3, Math.floor(this.height / 2 / env.ball.diameter) - 1);
-
     this.config = {
-      "rings": slider("Rings", 2, maxRings, Math.min(8, maxRings), 1),
+      "rings": slider("Rings", 11, 24, 13, 1),
       "edge": slider("Edge Shape", 0, 1, 0.6, 0.05),
       "center": slider("Center Shape", 0, 1, 0.7, 0.05),
       "twist": slider("Twist", -180, 180, 30, 1),
       "wobble": slider("Wobble", 0, 1, 0, 0.05),
+      "fill": {
+        "name": "Fill Corners",
+        "value": null,
+        "input": {
+          "type": "createCheckbox",
+          "attributes": [{
+            "type": "checkbox",
+            "checked": true
+          }],
+          "params": [0, 1, 1],
+          "displayValue": false
+        }
+      },
       "reverse": {
         "name": "Reverse",
         "value": null,
@@ -82,6 +99,7 @@ class ConcentricMorph {
     this.config.center.value = read(3);
     this.config.twist.value = read(4);
     this.config.wobble.value = read(5);
+    this.config.fill.value = document.querySelector('#pattern-controls > div:nth-child(6) > input[type=checkbox]').checked;
 
     // Display selected values
     const show = (n, text) => {
@@ -90,21 +108,17 @@ class ConcentricMorph {
     show(1, this.config.rings.value);
     show(2, this.config.edge.value);
     show(3, this.config.center.value);
-
+    show(4, this.config.twist.value + '°');
+    show(5, this.config.wobble.value);
 
     this.path = this.calc(
       this.config.rings.value,
       this.config.edge.value,
       this.config.center.value,
       this.config.twist.value,
-      this.config.wobble.value
+      this.config.wobble.value,
+      this.config.fill.value
     );
-
-    // Twist and wobble are held back if they would squash the turns together
-    show(4, this.config.twist.value + '°'
-      + (this.twistUsed !== this.config.twist.value ? ' (limited to ' + this.twistUsed + '°)' : ''));
-    show(5, this.config.wobble.value
-      + (this.wobbleUsed !== this.config.wobble.value ? ' (limited to ' + this.wobbleUsed + ')' : ''));
 
     return this.path;
   }
@@ -117,14 +131,18 @@ class ConcentricMorph {
    * @param {number} center 0 = turns keep the outer shape, 1 = they become circles by the middle
    * @param {number} twist Degrees the innermost turn is rotated from the outer one
    * @param {number} wobble 0 = smooth, 1 = a ripple around every turn
+   * @param {boolean} fill Grow the shape to reach the table's corners, pressing the excess onto the edge
    **/
-  spiral(rings, edge, center, twist, wobble) {
+  calc(rings, edge, center, twist, wobble, fill) {
     const halfW = this.width / 2;
     const halfH = this.height / 2;
     const outerN = 2 + 8 * edge;
     const innermost = 1 / (rings + 1); // size of the last turn, as a fraction of the first
     const total = rings * STEPS_PER_TURN;
     const twistRad = (twist * Math.PI) / 180;
+
+    // The shape that just passes through the table corners is 2^(1/n) times the table
+    const grow = fill ? Math.pow(2, 1 / outerN) : 1;
 
     const path = [];
     for (let i = 0; i <= total; i++) {
@@ -138,87 +156,27 @@ class ConcentricMorph {
       const sin = Math.sin(turn);
       const rotate = ([x, y]) => [x * cos - y * sin, x * sin + y * cos];
 
-      // How far this turn reaches once twisted, so it can be kept on the table
-      let reachX = 0;
-      let reachY = 0;
-      for (let k = 0; k < OUTLINE_SAMPLES; k++) {
-        const [x, y] = rotate(superellipse(a, halfH, n, (k / OUTLINE_SAMPLES) * TAU));
-        reachX = Math.max(reachX, Math.abs(x));
-        reachY = Math.max(reachY, Math.abs(y));
+      // Without Fill Corners, shrink a twisted turn just enough to stay on the table
+      let fit = 1;
+      if (!fill) {
+        let reachX = 0;
+        let reachY = 0;
+        for (let k = 0; k < OUTLINE_SAMPLES; k++) {
+          const [x, y] = rotate(superellipse(a, halfH, n, (k / OUTLINE_SAMPLES) * TAU));
+          reachX = Math.max(reachX, Math.abs(x));
+          reachY = Math.max(reachY, Math.abs(y));
+        }
+        fit = Math.min(1, halfW / reachX, halfH / reachY);
       }
-      const fit = Math.min(1, halfW / reachX, halfH / reachY);
 
       const angle = (i / STEPS_PER_TURN) * TAU;
       const ripple = 1 - wobble * 0.05 * (1 - Math.sin(WOBBLE_LOBES * angle)); // never bigger than 1
       const [x, y] = rotate(superellipse(a, halfH, n, angle));
-      path.push([x * scale * fit * ripple, y * scale * fit * ripple]);
+      const size = scale * fit * ripple * grow;
+      path.push([x * size, y * size]);
     }
 
-    return path;
-  }
-
-  /**
-   * Smallest distance between two different turns of the spiral
-   */
-  gap(path, cell) {
-    const grid = new Map();
-    path.forEach(([x, y], i) => {
-      const key = Math.floor(x / cell) + ',' + Math.floor(y / cell);
-      if (!grid.has(key)) {
-        grid.set(key, []);
-      }
-      grid.get(key).push(i);
-    });
-
-    let smallest = Infinity;
-    path.forEach(([x, y], i) => {
-      const cx = Math.floor(x / cell);
-      const cy = Math.floor(y / cell);
-      for (let dx = -1; dx <= 1; dx++) {
-        for (let dy = -1; dy <= 1; dy++) {
-          for (const j of grid.get((cx + dx) + ',' + (cy + dy)) || []) {
-            // Points a long way along the line are on a different turn
-            if (j - i > STEPS_PER_TURN / 2) {
-              smallest = Math.min(smallest, Math.hypot(x - path[j][0], y - path[j][1]));
-            }
-          }
-        }
-      }
-    });
-    return smallest;
-  }
-
-  /**
-   * Calculate the pattern. Twisting and wobbling make neighbouring turns cross
-   * or squash together, so both are reduced by the same share, as far as needed
-   * to keep the turns a ball width apart. `twistUsed` and `wobbleUsed` hold
-   * what was actually applied.
-   **/
-  calc(rings, edge, center, twist, wobble) {
-    const ball = this.env.ball.diameter;
-    const clear = (path) => this.gap(path, ball) >= 0.95 * ball;
-
-    this.twistUsed = twist;
-    this.wobbleUsed = wobble;
-    const path = this.spiral(rings, edge, center, twist, wobble);
-    if ((twist === 0 && wobble === 0) || clear(path)) {
-      return path;
-    }
-
-    // Find the biggest share of both that still fits
-    let low = 0;
-    let high = 1;
-    for (let k = 0; k < 8; k++) {
-      const mid = (low + high) / 2;
-      if (clear(this.spiral(rings, edge, center, twist * mid, wobble * mid))) {
-        low = mid;
-      } else {
-        high = mid;
-      }
-    }
-    this.twistUsed = Math.round(twist * low);
-    this.wobbleUsed = Math.round(wobble * low * 20) / 20;
-    return this.spiral(rings, edge, center, this.twistUsed, this.wobbleUsed);
+    return fill ? clampPath(path, this.env) : path;
   }
 }
 
