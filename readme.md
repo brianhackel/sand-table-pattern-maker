@@ -95,6 +95,7 @@ node ./scripts/optimize-thr.mjs {path_to_thr_file}
 
 - XY Coordinates
 - Circle
+- Concentric Morph (Spiral from Table Rectangle to Circle)
 - Cross
 - Cycloid ([Epicycloid](https://en.wikipedia.org/wiki/Epicycloid), [Hypocycloid](https://en.wikipedia.org/wiki/Hypocycloid), [Hypotrochoid](https://en.wikipedia.org/wiki/Hypotrochoid))
 - Curvature
@@ -108,6 +109,7 @@ node ./scripts/optimize-thr.mjs {path_to_thr_file}
 - Frames (Border Patterns)
 - G-Code
 - Gravity
+- Harmonograph ([Reference](https://en.wikipedia.org/wiki/Harmonograph))
 - Heart ([Reference](http://mathworld.wolfram.com/HeartCurve.html))
 - Karesansui (Rock Garden Islands and Waves)
 - Space Filling Curves (Hilbert and Moore, fitted to a rectangle) \[[1](https://en.wikipedia.org/wiki/Space-filling_curve)\] \[[2](https://github.com/jakubcerveny/gilbert)\]
@@ -123,6 +125,7 @@ node ./scripts/optimize-thr.mjs {path_to_thr_file}
 - Spiral (Logarithmic) ([Reference](https://en.wikipedia.org/wiki/Logarithmic_spiral))
 - Spokes
 - Star
+- Strange Attractor (Lorenz, Aizawa, Dadras) ([Reference](https://en.wikipedia.org/wiki/Attractor#Strange_attractor))
 - Superellipse \[[1](https://en.wikipedia.org/wiki/Superellipse)\] \[[2](https://mathworld.wolfram.com/Superellipse.html)\] \[[3](https://thecodingtrain.com/CodingChallenges/019-superellipse.html)\]
 - Text
 - Theta Rho Coordinates

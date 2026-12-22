@@ -1,6 +1,7 @@
 import env from './../env.js';
 
 import Circle from './Circle.js';
+import ConcentricMorph from './ConcentricMorph.js';
 import Coordinates from './Coordinates.js';
 import Cross from './Cross.js';
 import Curvature from './Curvature.js';
@@ -45,6 +46,7 @@ import ZigZag from './ZigZag.js';
 
 const Patterns = {
   "circle": new Circle(env),
+  "concentricmorph": new ConcentricMorph(env),
   "coordinates": new Coordinates(),
   "cross": new Cross(env),
   "curvature": new Curvature(env),
