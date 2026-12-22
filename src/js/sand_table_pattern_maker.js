@@ -1406,7 +1406,10 @@ function savePatternConfig(previous_pattern)
 function loadPatternConfig(selected_pattern)
 {
   var loaded_state = JSON.parse(localStorage.getItem("v" + app_version + "_" + selected_pattern));
-  if (loaded_state) {
+  // Ignore saved state from an older version of the pattern (different controls)
+  const same_shape = loaded_state
+    && Object.keys(loaded_state).join() === Object.keys(Patterns[selected_pattern].config).join();
+  if (same_shape) {
     Patterns[selected_pattern].config = loaded_state;
   }
 }

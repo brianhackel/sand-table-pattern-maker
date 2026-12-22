@@ -21,6 +21,7 @@ import Karesansui from './Karesansui.js';
 import Lindenmayer from './Lindenmayer.js';
 import Lissajous from './Lissajous.js';
 import LogarithmicSpiral from './LogarithmicSpiral.js';
+import MountainRanges from './MountainRanges.js';
 import Parametric from './Parametric.js';
 import Rectangle from './Rectangle.js';
 import Rhodonea from './Rhodonea.js';
@@ -61,6 +62,7 @@ const Patterns = {
   "lindenmayer": new Lindenmayer(env),
   "lissajous": new Lissajous(env),
   "logspiral": new LogarithmicSpiral(env),
+  "mountainranges": new MountainRanges(env),
   "parametric": new Parametric(),
   "rectangle": new Rectangle(env),
   "rhodonea": new Rhodonea(env),
