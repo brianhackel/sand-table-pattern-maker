@@ -18,7 +18,6 @@ import Gcode from './Gcode.js';
 import Gravity from './Gravity.js';
 import Heart from './Heart.js';
 import Karesansui from './Karesansui.js';
-import Lindenmayer from './Lindenmayer.js';
 import Lissajous from './Lissajous.js';
 import LogarithmicSpiral from './LogarithmicSpiral.js';
 import MountainRanges from './MountainRanges.js';
@@ -29,6 +28,7 @@ import Rhodonea from './Rhodonea.js';
 import ShapeMorph from './ShapeMorph.js';
 import ShapeSpin from './ShapeSpin.js';
 import SineWaves from './SineWaves.js';
+import SpaceFillingCurve from './SpaceFillingCurve.js';
 import SpinMorph from './SpinMorph.js';
 import Spiral from './Spiral.js';
 import SpiralZigZag from './SpiralZigZag.js';
@@ -60,7 +60,6 @@ const Patterns = {
   "gravity": new Gravity(env),
   "heart": new Heart(),
   "karesansui": new Karesansui(env),
-  "lindenmayer": new Lindenmayer(env),
   "lissajous": new Lissajous(env),
   "logspiral": new LogarithmicSpiral(env),
   "mountainranges": new MountainRanges(env),
@@ -71,6 +70,7 @@ const Patterns = {
   "shapemorph": new ShapeMorph(env),
   "shapespin": new ShapeSpin(),
   "sinewaves": new SineWaves(env),
+  "spacefillingcurve": new SpaceFillingCurve(env),
   "spinmorph": new SpinMorph(env),
   "spiral": new Spiral(env),
   "spiralzigzag": new SpiralZigZag(env),

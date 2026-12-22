@@ -110,7 +110,7 @@ node ./scripts/optimize-thr.mjs {path_to_thr_file}
 - Gravity
 - Heart ([Reference](http://mathworld.wolfram.com/HeartCurve.html))
 - Karesansui (Rock Garden Islands and Waves)
-- Space Filling Curves \[[1](https://p5js.org/examples/simulate-l-systems.html)\] \[[2](https://en.wikipedia.org/wiki/Space-filling_curve)\] \[[3](https://fedimser.github.io/l-systems.html)\]
+- Space Filling Curves (Hilbert and Moore, fitted to a rectangle) \[[1](https://en.wikipedia.org/wiki/Space-filling_curve)\] \[[2](https://github.com/jakubcerveny/gilbert)\]
 - Lissajous Curve ([Lissajous Curves](https://en.wikipedia.org/wiki/Lissajous_curve))
 - Mountain Ranges (Layered Ridges and Sun)
 - Parametric ([Butterfly Curve](https://en.wikipedia.org/wiki/Butterfly_curve_(transcendental)))

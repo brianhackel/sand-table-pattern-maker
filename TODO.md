@@ -29,7 +29,7 @@ Open work for the OctoPrint sand table plugin. Ask Claude "what's left?" and it 
 - [ ] Rectangular-table patterns (branch `rectangular-patterns`, one at a time with a go/no-go after testing on the table):
   - [x] Mountain Ranges (replaced the original Ridgelines idea)
   - [x] Pipes (originally "Maze Trace")
-  - [ ] Space-Filling Curve
+  - [ ] Space Filling Curves (replaces the old square-only Lindenmayer pattern; awaiting a test on the table)
   - [ ] Harmonograph
   - [ ] Strange Attractor
   - [ ] Concentric Morph
