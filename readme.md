@@ -111,6 +111,7 @@ node ./scripts/optimize-thr.mjs {path_to_thr_file}
 - Gravity
 - Harmonograph ([Reference](https://en.wikipedia.org/wiki/Harmonograph))
 - Heart ([Reference](http://mathworld.wolfram.com/HeartCurve.html))
+- Image (Upload a Picture: Outlines and Hatched Shading as One Continuous Line)
 - Karesansui (Rock Garden Islands and Waves)
 - Space Filling Curves (Hilbert and Moore, fitted to a rectangle) \[[1](https://en.wikipedia.org/wiki/Space-filling_curve)\] \[[2](https://github.com/jakubcerveny/gilbert)\]
 - Lissajous Curve ([Lissajous Curves](https://en.wikipedia.org/wiki/Lissajous_curve))
