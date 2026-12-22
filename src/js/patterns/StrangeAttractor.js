@@ -11,32 +11,41 @@
  * https://en.wikipedia.org/wiki/Attractor#Strange_attractor
  */
 
-// Each system: its equations, a time step, roughly how long one loop takes,
-// a start point and how far the flat view is tilted from looking down the z axis
-// (90 degrees = from the side, so the picture is x against z)
+// Each system: its equations, a time step, roughly how long one loop takes and
+// a start point. The picture is always seen from the side (x against z) after
+// turning the shape around the vertical axis by `view` degrees, which is the
+// angle that fills a wide table best (about 70-85% of it, measured on a grid).
+// The View Angle slider turns it from there.
 const SYSTEMS = {
   lorenz: {
     derive: ([x, y, z]) => [10 * (y - x), x * (28 - z) - y, x * y - (8 / 3) * z],
     dt: 0.005,
     loop: 0.8,
     start: [1, 1, 1],
-    tilt: 90
+    view: 90
   },
-  rossler: {
-    derive: ([x, y, z]) => [-y - z, x + 0.2 * y, 0.2 + z * (x - 5.7)],
-    dt: 0.02,
-    loop: 6,
-    start: [1, 1, 0],
-    tilt: 40
+  aizawa: {
+    derive: ([x, y, z]) => [
+      (z - 0.7) * x - 3.5 * y,
+      3.5 * x + (z - 0.7) * y,
+      0.6 + 0.95 * z - (z * z * z) / 3 - (x * x + y * y) * (1 + 0.25 * z) + 0.1 * z * x * x * x
+    ],
+    dt: 0.01,
+    loop: 1.8,
+    start: [0.1, 0, 0],
+    view: 150
   },
-  thomas: {
-    derive: ([x, y, z]) => [Math.sin(y) - 0.208186 * x, Math.sin(z) - 0.208186 * y, Math.sin(x) - 0.208186 * z],
-    dt: 0.05,
-    loop: 12,
-    start: [1, 0.5, 0.2],
-    tilt: 55
+  dadras: {
+    derive: ([x, y, z]) => [y - 3 * x + 2.7 * y * z, 1.7 * y - x * z + z, 2 * x * y - 9 * z],
+    dt: 0.01,
+    loop: 3,
+    start: [1.1, 2.1, -2],
+    view: 90
   }
 };
+
+// The path is thinned so points are at least this far apart (mm)
+const MIN_STEP = 2;
 
 const WARM_UP_LOOPS = 3;
 
@@ -83,13 +92,13 @@ class StrangeAttractor {
           "type": "createSelect",
           "options": {
             "lorenz": "Lorenz",
-            "rossler": "Rossler",
-            "thomas": "Thomas"
+            "aizawa": "Aizawa",
+            "dadras": "Dadras"
           }
         }
       },
       "seed": slider("Seed", 1, 999, 1, 1),
-      "loops": slider("Length", 2, 100, 20, 1),
+      "loops": slider("Length", 2, 100, 40, 1),
       "view": slider("View Angle", 0, 360, 0, 1),
       "reverse": {
         "name": "Reverse",
@@ -139,10 +148,10 @@ class StrangeAttractor {
   /**
    * Calculate the pattern as one path of [x, y] points, centered on (0, 0).
    *
-   * @param {string} system lorenz, rossler or thomas
+   * @param {string} system lorenz, aizawa or dadras
    * @param {number} seed Picks the starting point
    * @param {number} loops Roughly how many loops of the attractor to draw
-   * @param {number} view Angle to look at it from, in degrees
+   * @param {number} view Degrees to turn the shape from its best-filling view
    **/
   calc(system, seed, loops, view) {
     const s = SYSTEMS[system] || SYSTEMS.lorenz;
@@ -157,13 +166,9 @@ class StrangeAttractor {
       p = rk4(s.derive, p, s.dt);
     }
 
-    // Look at it: turn around the vertical axis, then tilt toward the viewer
-    const turn = (view * Math.PI) / 180;
-    const tilt = (s.tilt * Math.PI) / 180;
-    const project = ([x, y, z]) => [
-      x * Math.cos(turn) - y * Math.sin(turn),
-      (x * Math.sin(turn) + y * Math.cos(turn)) * Math.cos(tilt) + z * Math.sin(tilt)
-    ];
+    // Look at it from the side: turn around the vertical (z) axis and keep x against z
+    const turn = ((s.view + view) * Math.PI) / 180;
+    const project = ([x, y, z]) => [x * Math.cos(turn) - y * Math.sin(turn), z];
 
     const steps = Math.ceil((loops * s.loop) / s.dt);
     const flat = [project(p)];
@@ -186,7 +191,16 @@ class StrangeAttractor {
     const sx = maxX > minX ? this.width / (maxX - minX) : 1;
     const sy = maxY > minY ? this.height / (maxY - minY) : 1;
 
-    return flat.map(([x, y]) => [(x - (minX + maxX) / 2) * sx, (y - (minY + maxY) / 2) * sy]);
+    // Thin the path: the integration steps are much finer than the ball needs
+    const path = [];
+    for (const [x, y] of flat) {
+      const point = [(x - (minX + maxX) / 2) * sx, (y - (minY + maxY) / 2) * sy];
+      const last = path[path.length - 1];
+      if (!last || Math.hypot(point[0] - last[0], point[1] - last[1]) >= MIN_STEP) {
+        path.push(point);
+      }
+    }
+    return path;
   }
 }
 
