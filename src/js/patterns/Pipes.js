@@ -12,10 +12,10 @@
  * Corridor Width at the ball diameter or more to leave room for the ball.
  */
 
+import { roundCorners } from './utils/Rounding.js';
+
 // How round the corners are when Round Corners is on (0 = sharp, 1 = fully round)
 const ROUNDING = 0.5;
-
-const FILLET_STEPS = 8;
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -209,43 +209,8 @@ class Pipes {
       halfH - (j * this.height) / (ny - 1)
     ];
 
-    // Keep only the corners of the loop
-    const corners = loop.filter((p, k) => {
-      const a = loop[(k + loop.length - 1) % loop.length];
-      const b = loop[(k + 1) % loop.length];
-      return (p[0] - a[0]) * (b[1] - p[1]) !== (p[1] - a[1]) * (b[0] - p[0]);
-    }).map(toTable);
-
-    // Round the corners: cut each one back by a fraction of its shorter side
-    // and bridge the gap with a quadratic curve
-    const path = [];
-    for (let k = 0; k < corners.length; k++) {
-      const p = corners[k];
-      const a = corners[(k + corners.length - 1) % corners.length];
-      const b = corners[(k + 1) % corners.length];
-      const lenA = Math.hypot(a[0] - p[0], a[1] - p[1]);
-      const lenB = Math.hypot(b[0] - p[0], b[1] - p[1]);
-      const cut = rounding * 0.5 * Math.min(lenA, lenB);
-      if (cut < 0.01) {
-        path.push(p);
-        continue;
-      }
-      const from = [p[0] + (a[0] - p[0]) * (cut / lenA), p[1] + (a[1] - p[1]) * (cut / lenA)];
-      const to = [p[0] + (b[0] - p[0]) * (cut / lenB), p[1] + (b[1] - p[1]) * (cut / lenB)];
-      for (let s = 0; s <= FILLET_STEPS; s++) {
-        const t = s / FILLET_STEPS;
-        const u = 1 - t;
-        path.push([
-          u * u * from[0] + 2 * u * t * p[0] + t * t * to[0],
-          u * u * from[1] + 2 * u * t * p[1] + t * t * to[1]
-        ]);
-      }
-    }
-
-    // Close the loop
-    path.push(path[0]);
-
-    return path;
+    // Keep only the corners of the loop, round them and close the loop
+    return roundCorners(loop.map(toTable), rounding, true);
   }
 }
 
